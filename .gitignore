@@ -1,0 +1,20 @@
+# Nunca sobe: final da trama e segredos
+LACRADO*
+*segredos*
+trama_v2/
+trama_130/
+
+# Builds, modelos e pacotes pesados
+*.html
+*.glb
+*.fbx
+*.blend
+*.zip
+dados/
+
+# Python e sistema
+__pycache__/
+*.pyc
+desktop.ini
+Thumbs.db
+.DS_Store

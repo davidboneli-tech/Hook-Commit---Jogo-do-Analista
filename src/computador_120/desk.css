@@ -1,0 +1,81 @@
+/* [1.2.0] Computador novo: área de trabalho com ícones e janelas (esboços aprovados pelo David em 25/11/2026) */
+:root{--ink:#1f2d3d;--muted:#66737f;--teal:#2a4059;--deep:#2a4059;--line:#e5dece;--paper:#fbf8f1;--orange:#b8964f;--shadow:0 6px 18px #1f2d3d12;
+ --hcd-navy:#2a4059;--hcd-green:#5f8460;--hcd-gold:#b8964f;--hcd-cream:#fbf8f1}
+body.workstation{background:#e6dcc7!important;font-family:"Segoe UI",system-ui,sans-serif!important;color:#1f2d3d}
+body.workstation .app{display:block!important;background:none!important;min-height:0!important}
+body.workstation .sidebar,body.workstation .toolbar,body.workstation .quick-launch,body.workstation .statusbar,.hc-campaign-work-button{display:none!important}
+/* ---------- área de trabalho ---------- */
+#hc-desk{position:fixed;left:0;top:0;right:0;bottom:64px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#fffaf0 0%,#f3ecdd 55%,#e6dcc7 100%);z-index:1;user-select:none}
+#hc-desk:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(42,64,89,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(42,64,89,.05) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+#hc-desk .hcd-logo{position:absolute;left:44%;top:40%;transform:translate(-50%,-50%);width:min(620px,40vw);mix-blend-mode:multiply;opacity:.9;pointer-events:none}
+#hc-desk .hcd-slogan{position:absolute;left:44%;top:calc(40% + min(125px,8vw));transform:translateX(-50%);color:#2a4059;opacity:.55;font-size:clamp(13px,1.25vw,20px);letter-spacing:.3em;text-transform:uppercase;white-space:nowrap;pointer-events:none}
+.hcd-icones{position:absolute;left:24px;top:22px;bottom:12px;display:grid;grid-template-rows:repeat(6,minmax(0,124px));grid-auto-flow:column;grid-auto-columns:116px;gap:4px}
+.hcd-ic{display:flex;flex-direction:column;align-items:center;gap:7px;position:relative;background:none;border:0;cursor:pointer;padding:4px 0;font:inherit;color:#1f2d3d}
+.hcd-ic .q{width:70px;height:70px;border-radius:19px;display:grid;place-items:center;box-shadow:0 5px 0 rgba(0,0,0,.18),0 10px 18px rgba(0,0,0,.12);border:3px solid rgba(255,255,255,.6);transition:transform .12s}
+.hcd-ic:hover .q{transform:translateY(-3px) scale(1.04)}.hcd-ic:active .q{transform:translateY(1px)}
+.hcd-ic:focus-visible .q{outline:4px solid #b8964f;outline-offset:3px}
+.hcd-ic svg{width:38px;height:38px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.hcd-ic>span{font-size:14px;font-weight:600;text-align:center;background:rgba(255,255,255,.72);padding:2px 8px;border-radius:8px;line-height:1.3}
+.hcd-ic .hcd-badge{position:absolute;top:-4px;right:14px;background:#e0533d;color:#fff;font-weight:800;font-size:13px;min-width:25px;height:25px;border-radius:13px;display:grid;place-items:center;border:3px solid #fff;padding:0 4px}
+.hcd-ic.trava .q{filter:grayscale(1);opacity:.45}.hcd-ic.trava>span{opacity:.6}
+.hcd-ic .hcd-cad{position:absolute;top:-4px;right:6px;font-size:11px;font-style:normal;background:#2a4059;color:#fff;border-radius:8px;padding:2px 7px;font-weight:700;border:2px solid #fff}
+.hcd-ic .q img.hcd-simbolo{width:54px;height:54px;border-radius:12px;mix-blend-mode:multiply}
+.hcd-ic[data-hcd-app="hookzap"] .q{border-color:#e9efe6}
+#hcd-jbar .q img.hcd-simbolo{width:26px;height:26px;border-radius:6px;background:#fff}
+.hcd-aba img.hcd-simbolo{width:22px;height:22px;border-radius:6px;background:#fff;flex:none}
+body.workstation .app{position:static!important;z-index:auto!important;transform:none!important;isolation:auto!important}
+/* widgets */
+.hcd-widgets{position:absolute;right:26px;top:22px;bottom:14px;width:min(400px,30vw);display:flex;flex-direction:column;gap:16px;overflow:auto}
+.hcd-wid{background:rgba(255,255,255,.9);border-radius:18px;box-shadow:0 12px 30px rgba(31,45,61,.16);border:2px solid #fff;padding:16px 20px}
+.hcd-tit{font-size:12px;font-weight:800;letter-spacing:.14em;color:#5f8460;text-transform:uppercase;margin:0 0 10px}
+.hcd-ped{display:flex;gap:14px;align-items:center}
+.hcd-ped img,.hcd-ped .hcd-sem,.hcd-p .hcd-sem{width:60px;height:60px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.2);flex:none;background:#e6ad2a}
+.hcd-ped b{font-size:18px;display:block;line-height:1.25}.hcd-ped small{color:#5c6b7a;font-size:13px}
+.hcd-texto{font-size:14px;color:#3a4652;line-height:1.45;margin:12px 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hcd-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.hcd-pill{font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;background:#e9efe6;color:#5f8460}.hcd-pill.a{background:#fdf1d6;color:#9a6c12}.hcd-pill.b{background:#e2ecf6;color:#336791}
+.hcd-btn{display:block;width:100%;text-align:center;background:linear-gradient(#f5c84a,#e6ad2a);color:#3b2a05;font-weight:800;font-size:16px;padding:11px;border-radius:12px;box-shadow:0 4px 0 #b9851a;border:0;cursor:pointer;font-family:inherit}
+.hcd-btn:hover{filter:brightness(1.04)}.hcd-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b9851a}
+.hcd-nv{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.hcd-nv b{font-size:19px;color:#2a4059}.hcd-nv span{font-size:13px;color:#5c6b7a}
+.hcd-barra-xp{height:16px;border-radius:9px;background:#e4ddcd;margin:10px 0 8px;overflow:hidden}.hcd-barra-xp div{height:100%;background:linear-gradient(90deg,#5f8460,#86b07f);border-radius:9px;transition:width .6s}
+.hcd-med{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.hcd-med i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:18px;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2);background:#e6ad2a}.hcd-med i.off{background:#cfc8b8;color:#8a8475;font-size:13px;font-weight:800}
+.hcd-pes{display:flex;gap:8px;justify-content:space-between}
+.hcd-p{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;background:none;border:0;cursor:pointer;font-family:inherit;color:#1f2d3d;padding:0}
+.hcd-p img{width:48px;height:48px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.hcd-cor{display:flex;gap:2px}.hcd-cor i{width:7px;height:7px;border-radius:50%;background:#e0533d}.hcd-cor i.v{background:#d5cdbb}
+/* ---------- janela (o <main> da estação) ---------- */
+body.workstation main.main{display:none!important}
+body.workstation.hcd-janela main.main{display:flex!important;flex-direction:column;position:fixed;left:3vw;top:16px;right:3vw;bottom:80px;z-index:20;border-radius:16px;overflow:hidden;background:#fbf8f1;box-shadow:0 24px 60px rgba(20,30,45,.35);border:2px solid #fff;min-height:0;animation:hcdAbre .16s ease-out}
+body.workstation.hcd-janela.hcd-max main.main{left:0;top:0;right:0;bottom:64px;border-radius:0;border:0}
+@keyframes hcdAbre{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+#hcd-jbar{height:52px;flex:none;display:flex;align-items:center;gap:12px;padding:0 14px;color:#fff;background:var(--hcd-jan,#2a4059);user-select:none}
+#hcd-jbar .q{width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.2);display:grid;place-items:center}
+#hcd-jbar svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#hcd-jbar b{font-size:17px}#hcd-jbar small{opacity:.85;font-size:13px}
+#hcd-jbar .hcd-ctr{margin-left:auto;display:flex;gap:8px}
+#hcd-jbar .hcd-ctr button{width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:16px;font-weight:700;color:#fff;border:0;cursor:pointer;font-family:inherit}
+#hcd-jbar .hcd-ctr button:hover{background:rgba(255,255,255,.32)}#hcd-jbar .hcd-ctr button.x{background:#d9543f}#hcd-jbar .hcd-ctr button.x:hover{background:#c0462f}
+body.workstation main.main>.content,body.workstation main.main>.hc-campaign-workspace{flex:1;overflow:auto;min-height:0;max-width:none!important}
+body.workstation main.main>.content{padding:24px 30px 30px!important}
+/* ---------- barra de baixo ---------- */
+#hcd-barra{position:fixed;left:0;right:0;bottom:0;height:64px;background:rgba(31,45,61,.96);display:flex;align-items:center;padding:0 14px;gap:10px;z-index:40;user-select:none}
+#hcd-barra button{font-family:inherit;cursor:pointer;border:0}
+.hcd-ini{height:46px;padding:0 16px 0 10px;border-radius:12px;background:#fff;display:flex;align-items:center;gap:8px;font-weight:800;color:#2a4059;font-size:16px}
+.hcd-ini img{height:32px;width:32px;mix-blend-mode:multiply}
+.hcd-abas{display:flex;gap:8px;min-width:0;overflow:hidden}
+.hcd-aba{height:46px;padding:0 14px;border-radius:10px;background:rgba(255,255,255,.08);color:#dfe6ee;display:flex;align-items:center;gap:8px;font-size:14px;white-space:nowrap}
+.hcd-aba:hover{background:rgba(255,255,255,.15)}.hcd-aba.at{background:rgba(255,255,255,.2);box-shadow:inset 0 -3px 0 #b8964f;color:#fff}
+.hcd-aba i{width:20px;height:20px;border-radius:6px;display:block;flex:none}
+.hcd-dir{margin-left:auto;display:flex;align-items:center;gap:12px;color:#fff;flex:none}
+.hcd-foco{font-size:13px;background:rgba(255,255,255,.1);padding:6px 10px;border-radius:8px;white-space:nowrap}.hcd-foco b{color:#f0c654}
+.hcd-relo{text-align:right;line-height:1.15}.hcd-relo b{font-size:19px;display:block}.hcd-relo small{font-size:12px;opacity:.75}
+.hcd-sbtn{height:40px;padding:0 12px;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font-size:14px;font-weight:600}.hcd-sbtn:hover{background:rgba(255,255,255,.22)}
+.hcd-sair{background:#c0462f!important;font-weight:700}.hcd-sair:hover{background:#a83a26!important}
+/* aviso (toast) da estação: canto de baixo, acima da barra */
+body.workstation #toast{left:auto!important;right:24px!important;bottom:84px!important;top:auto!important;transform:none!important;background:#2a4059!important;color:#fff!important;border-radius:14px!important;padding:14px 18px!important;box-shadow:0 12px 26px rgba(0,0,0,.3)!important;z-index:60!important;max-width:380px}
+/* ---------- tema das telas internas (paleta da logo) ---------- */
+body.workstation .panel{background:#fff;border-color:#efe9dc;border-radius:14px;box-shadow:0 2px 10px rgba(31,45,61,.07)}
+body.workstation .eyebrow{color:#5f8460!important;letter-spacing:.12em}
+body.workstation h1,body.workstation h2{color:#1f2d3d}
+body.workstation button.primary,body.workstation .primary,body.workstation .hc-campaign-workspace button[data-camp]{background:linear-gradient(#f5c84a,#e6ad2a)!important;color:#3b2a05!important;border:0!important;box-shadow:0 3px 0 #b9851a!important;font-weight:800}
+body.workstation .tag{background:#fdf1d6;color:#9a6c12;border-color:#f0dca6}

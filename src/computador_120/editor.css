@@ -1,0 +1,123 @@
+/* [computador parte 2] Editor de código no estilo VS Code (esboço 06 aprovado pelo David em 25/11/2026) */
+body.workstation main.main .hc-campaign-workspace button[data-camp]{background:linear-gradient(#f5c84a,#e6ad2a)!important;color:#3b2a05!important;border:0!important;box-shadow:0 3px 0 #b9851a!important;font-weight:800!important;border-radius:10px!important}
+body.workstation main.main .hc-campaign-workspace button[data-camp="list"]{background:#fff!important;color:#2a4059!important;box-shadow:0 3px 0 #d8d0bf!important;border:1px solid #e3dccb!important}
+body.workstation main.main .hc-tarefa-pedido{background:#fff!important;border:1px solid #efe9dc!important;border-left:4px solid #e6ad2a!important;border-radius:12px!important}
+body.workstation main.main .hc-ex-modelo{background:#f4f7f2!important;border-color:#d7e3d3!important;border-radius:12px!important}
+/* ---- o "VS Code" ---- */
+.hcv{display:grid;grid-template-columns:230px minmax(0,1fr);grid-template-rows:auto;background:#1e1e1e;color:#d4d4d4;border-radius:12px;overflow:hidden;box-shadow:0 10px 28px rgba(0,0,0,.25);margin:14px 0;border:1px solid #2b2b2b;font-family:"Segoe UI",system-ui,sans-serif}
+.hcv-exp{background:#252526;padding:12px 10px;display:flex;flex-direction:column;gap:4px;min-height:100%;border-right:1px solid #2b2b2b}
+.hcv-exp h4{font-size:11px;letter-spacing:.1em;color:#bbb;margin:0 0 8px;font-weight:600;text-transform:uppercase;line-height:1.4}
+.hcv-arq{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;color:#ccc;font:14px Consolas,"Cascadia Code",monospace;padding:5px 8px;border-radius:5px;cursor:pointer}
+.hcv-arq:hover{background:#2a2d2e}.hcv-arq.at{background:#37373d;color:#fff}
+.hcv-arq em{margin-left:auto;font-style:normal;color:#858585;font-size:12px}
+.hcv-arq i{font-style:normal;width:16px;text-align:center}
+.hcv-dica{margin-top:auto;background:#2d2d30;border-radius:10px;padding:10px 12px;border-left:4px solid #e6ad2a;font-size:13px;color:#ccc;line-height:1.45}
+.hcv-dica b{color:#f0c654;display:block;margin-bottom:6px}
+body.workstation main.main .hcv-dica button[data-camp]{width:100%;margin-top:4px;font-size:13px!important;padding:7px 10px!important}
+.hcv-dir{display:flex;flex-direction:column;min-width:0}
+.hcv-abas{display:flex;align-items:stretch;background:#2d2d2d;min-height:44px}
+.hcv-aba{background:none;border:0;border-top:2px solid transparent;color:#969696;padding:0 18px;font:14px "Segoe UI",system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px}
+.hcv-aba.at{background:#1e1e1e;color:#fff;border-top-color:#e6ad2a}
+.hcv-acoes{margin-left:auto;display:flex;gap:8px;align-items:center;padding:6px 10px}
+body.workstation main.main .hcv-acoes button[data-camp="code-run"]{background:linear-gradient(#6fa06a,#5f8460)!important;color:#fff!important;box-shadow:0 3px 0 #3f5e40!important;padding:6px 16px!important;font-size:14px!important;min-height:0!important}
+body.workstation main.main .hcv-acoes button[data-camp="ex-entregar"]{padding:6px 16px!important;font-size:14px!important;min-height:0!important}
+/* editor com números de linha e cores (textarea transparente sobre um <pre> colorido) */
+.hcv-ed{position:relative;display:flex;height:340px;background:#1e1e1e;overflow:hidden;resize:vertical;min-height:160px}
+.hcv-num{flex:none;width:46px;padding:12px 8px 12px 0;text-align:right;color:#858585;font:15px/1.6 Consolas,"Cascadia Code",monospace;white-space:pre;overflow:hidden;user-select:none;background:#1e1e1e}
+.hcv-area{position:relative;flex:1;min-width:0}
+.hcv-area pre,.hcv-area textarea{position:absolute;inset:0;margin:0;padding:12px 14px!important;font:15px/1.6 Consolas,"Cascadia Code",monospace!important;tab-size:4;white-space:pre!important;overflow:auto;border:0!important;letter-spacing:0;word-spacing:0;box-sizing:border-box}
+.hcv-area pre{color:#d4d4d4;pointer-events:none;overflow:hidden;background:none}
+.hcv-area textarea{background:transparent!important;color:transparent!important;caret-color:#aeafad;resize:none!important;outline:none!important;box-shadow:none!important;border-radius:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important}
+.hcv-area textarea::selection{background:#264f78;color:transparent}
+.hcv-k{color:#c586c0}.hcv-s{color:#ce9178}.hcv-c{color:#6a9955;font-style:italic}.hcv-n{color:#b5cea8}.hcv-f{color:#dcdcaa}.hcv-b{color:#569cd6}.hcv-q{color:#569cd6;font-weight:600}
+.hcv-tab{display:none;overflow:auto;height:340px;padding:10px;background:#1e1e1e}
+.hcv-tab table{border-collapse:collapse;font:14px Consolas,monospace;color:#d4d4d4;min-width:60%}
+.hcv-tab th{background:#2d2d2d;color:#9cdcfe;text-align:left;padding:6px 10px;border:1px solid #3c3c3c;position:sticky;top:0}
+.hcv-tab td{padding:5px 10px;border:1px solid #333}
+.hcv.ver-tab .hcv-ed{display:none}.hcv.ver-tab .hcv-tab{display:block}
+/* painel de saída */
+.hcv-painel{background:#181818;border-top:1px solid #333;display:flex;flex-direction:column}
+.hcv-painel-abas{display:flex;gap:20px;padding:8px 16px;font-size:12px;letter-spacing:.06em;color:#bbb;border-bottom:1px solid #2b2b2b}
+.hcv-painel-abas b{color:#fff;border-bottom:2px solid #e6ad2a;padding-bottom:4px;font-weight:700}
+.hcv-saida{padding:10px 16px;min-height:90px;max-height:360px;overflow:auto;color:#d4d4d4;font-size:14px}
+.hcv-saida:empty:before{content:"Clique em ▶ Rodar para ver a saída aqui.";color:#6a6a6a;font-style:italic}
+.hcv-saida pre,.hcv-saida code{font-family:Consolas,"Cascadia Code",monospace!important;color:#d4d4d4!important;background:none!important}
+.hcv-saida pre{background:#111!important;border:1px solid #2b2b2b!important;border-radius:8px;padding:10px 12px!important}
+.hcv-saida table{color:#d4d4d4;background:#1f1f1f!important}
+.hcv-saida th{background:#2d2d2d!important;color:#9cdcfe!important;border-color:#3c3c3c!important}
+.hcv-saida td{border-color:#333!important;background:none!important;color:#d4d4d4!important}
+.hcv-saida p,.hcv-saida span,.hcv-saida label,.hcv-saida small,.hcv-saida strong,.hcv-saida b{color:#d4d4d4}
+.hcv-saida .hc-ex-interp{background:#2d2a20!important;border-color:#6b5a2a!important}
+.hcv-saida svg.hc-grafico{background:#fff!important}
+/* barra de status, como no VS Code */
+.hcv-status{grid-column:1/-1;display:flex;gap:16px;align-items:center;background:#2a4059;color:#fff;font-size:12px;padding:4px 12px;min-height:26px}
+.hcv-status small{color:#fff!important;font-size:12px!important;background:none!important;padding:0!important;border:0!important}
+.hcv-status span:last-child{margin-left:auto;opacity:.85}
+.hcv .hc-codigo-cab,.hcv>.hc-campaign-toolbar{display:none!important}
+/* botões do editor sem o estilo genérico (roxo) da estação */
+body.workstation main.main .hcv button.hcv-arq,body.workstation main.main .hcv button.hcv-aba{background:none!important;box-shadow:none!important;border-radius:5px;min-height:0!important;font-weight:400!important;transform:none!important}
+body.workstation main.main .hcv button.hcv-arq{color:#ccc!important;border:0!important;padding:5px 8px!important}
+body.workstation main.main .hcv button.hcv-arq:hover{background:#2a2d2e!important}
+body.workstation main.main .hcv button.hcv-arq.at{background:#37373d!important;color:#fff!important}
+body.workstation main.main .hcv button.hcv-aba{color:#969696!important;border:0!important;border-top:2px solid transparent!important;border-radius:0!important;padding:0 18px!important}
+body.workstation main.main .hcv button.hcv-aba.at{background:#1e1e1e!important;color:#fff!important;border-top-color:#e6ad2a!important}
+/* ---- editor ocupando a janela inteira (como no esboço 06) ---- */
+body.workstation main.main>.hc-campaign-workspace.hcv-modo:not([hidden]){display:flex!important;flex-direction:column;overflow:hidden!important;padding:12px 16px 14px!important;gap:10px}
+.hcv-modo>*{flex:none}
+.hcv-modo .hc-tarefa-cab{margin:0!important;padding-bottom:8px!important}
+.hcv-modo .hc-tarefa-cab h1{font-size:20px!important}
+.hcv-faixa{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;max-height:140px;overflow:auto}
+.hcv-faixa>*{margin:0!important;font-size:14px!important;padding:8px 12px!important}
+.hcv-faixa.fechada{display:none}
+.hcv-modo .hcv{flex:1!important;min-height:0;margin:0;grid-template-columns:48px 220px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+.hcv-modo .hcv.sem-exp{grid-template-columns:48px minmax(0,1fr)}.hcv.sem-exp .hcv-exp{display:none}
+.hcv-ativ{background:#2c2c2c;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:8px;border-right:1px solid #2b2b2b}
+body.workstation main.main .hcv .hcv-ativ button{width:48px;height:44px;background:none!important;border:0!important;border-left:2px solid transparent!important;border-radius:0!important;box-shadow:none!important;font-size:20px;opacity:.5;cursor:pointer;padding:0!important;min-height:0!important}
+body.workstation main.main .hcv .hcv-ativ button:hover{opacity:.85}
+body.workstation main.main .hcv .hcv-ativ button.at{opacity:1;border-left-color:#e6ad2a!important}
+.hcv-dir{min-height:0}
+.hcv-modo .hcv-corpo{flex:1;min-height:0;display:flex;flex-direction:column}
+.hcv-modo .hcv-ed{height:auto;flex:1;resize:none}
+.hcv-modo .hcv-tab{height:auto;flex:1;min-height:0}
+.hcv.ver-tab .hcv-corpo{display:none}
+.hcv-modo .hcv-painel{height:220px;flex:none}
+.hcv-painel-abas{align-items:center}
+body.workstation main.main .hcv .hcv-painel-abas button{background:none!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;box-shadow:none!important;color:#969696!important;font:700 12px "Segoe UI",system-ui,sans-serif!important;letter-spacing:.06em;padding:0 0 4px!important;min-height:0!important;cursor:pointer}
+body.workstation main.main .hcv .hcv-painel-abas button.at{color:#fff!important;border-bottom-color:#e6ad2a!important}
+.hcv-np{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:#3c3c3c;color:#fff;font-size:11px;margin-left:4px;padding:0 4px}
+.hcv-pane{flex:1;overflow:auto;padding:10px 16px;min-height:0}
+.hcv-pane .hcv-saida{padding:0;max-height:none;min-height:0}
+.hcv-pane[data-hcv-pane="saida"] .hcv-saida:empty:before{content:"Clique em ▶ Rodar (ou Ctrl+Enter) para ver a saída aqui."}
+.hcv-tnome{color:#9cdcfe;font:600 12px Consolas,monospace;margin:6px 0}
+.hcv-pane table{border-collapse:collapse;font:13px Consolas,monospace;color:#d4d4d4;margin-bottom:12px}
+.hcv-pane th{background:#2d2d2d;color:#9cdcfe;text-align:left;padding:5px 9px;border:1px solid #3c3c3c}
+.hcv-pane td{padding:4px 9px;border:1px solid #333}
+.hcv-vazio{color:#6a6a6a;font-style:italic;font-size:13px}
+.hcv-pane section[role="status"]{background:none!important;border:0!important;padding:0!important;color:#d4d4d4!important;margin:0!important}
+.hcv-pane section[role="status"] h2{color:#fff!important;font-size:15px!important;margin:0 0 6px!important}
+.hcv-pane section[role="status"] p{color:#d4d4d4!important;margin:3px 0!important;font-size:14px}
+.hcv-pane .hc-ex-interp{margin-top:10px}
+/* ---- ajustes do teste de 26/11 ---- */
+/* a fonte da estação (Lexend) vencia a do editor: o texto colorido e o cursor ficavam desalinhados */
+body.workstation .hcv .hcv-area textarea,body.workstation .hcv .hcv-area pre,body.workstation .hcv .hcv-num{font-family:Consolas,"Cascadia Code","Courier New",monospace!important;font-size:15px!important;line-height:24px!important}
+body.workstation .hcv .hcv-area textarea:focus,body.workstation .hcv .hcv-area textarea:focus-visible{outline:none!important;box-shadow:none!important;border:0!important}
+body.workstation .hcv .hcv-area textarea{border:0!important;border-left:0!important}
+/* o código não pode passar por cima do painel de saída */
+.hcv-modo .hcv-corpo{overflow:hidden}
+.hcv-painel{position:relative;z-index:2;background:#181818}
+/* arquivos do explorador: altura certa e fonte de código */
+body.workstation .hcv .hcv-exp .hcv-arq{flex:none!important;min-height:30px!important;font:14px Consolas,"Cascadia Code",monospace!important;font-weight:400!important;line-height:1.4!important}
+body.workstation .hcv .hcv-exp{overflow:auto}
+.hcv-dica{flex:none}
+/* mais espaço para o código: cabeçalho, pedido e saída mais baixos */
+.hcv-modo .hcv-painel{height:170px}
+.hcv-faixa{max-height:92px}
+.hcv-faixa>*{font-size:13px!important;padding:6px 10px!important;line-height:1.4!important}
+body.workstation main.main>.hc-campaign-workspace.hcv-modo{padding:8px 14px 10px!important;gap:8px}
+.hcv-modo .hc-tarefa-cab{padding-bottom:4px!important}
+.hcv-modo .hc-tarefa-cab h1{font-size:18px!important;margin:0!important}
+body.workstation .hcv .hcv-exp{overflow-x:hidden}
+.hcv-dica-txt{display:block;max-height:120px;overflow:auto}
+/* conferência da entrega legível no fundo escuro */
+body.workstation .hcv .hcv-pane section[role="status"] h2,body.workstation .hcv .hcv-pane section[role="status"] h3{color:#9ee39a!important;font-size:16px!important}
+body.workstation .hcv .hcv-pane section[role="status"] p,body.workstation .hcv .hcv-pane section[role="status"] li{color:#d4d4d4!important}

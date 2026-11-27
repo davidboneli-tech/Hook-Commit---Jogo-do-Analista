@@ -1,0 +1,94 @@
+/* [1.2.0] gerado por gera_tema.py: roxo do tema antigo → cores da logo */
+.shortcut:nth-child(4) .tileicon{background:#f4efe3!important}
+.shortcut:nth-child(2){background:#f4efe3!important;border-color:#e9efe6!important;box-shadow:inset 0 2px 0 #faf5ff,0 4px 0 #e9efe6!important}
+.workstation .inboxlist{border-color:#e9efe6!important;background:#f4efe3!important}
+.workstation .inboxlist button{border-bottom:1px solid #e9efe6!important}
+.workstation .inboxlist button.chosen{background:#e9efe6!important;border-left:4px solid #7f9c7c!important}
+.workstation .mail-body{background:linear-gradient(135deg,#fff9ed,#f4efe3)!important}
+.mail-attachment{border:2px dashed #7f9c7c!important;background:#f4efe3!important}
+.workstation .filecard:nth-child(3){background:linear-gradient(#f4efe3,#f4efe3)!important;border-color:#e9efe6!important;box-shadow:0 5px #e9efe6!important}
+.workstation .dataset th:nth-child(4){background:#f4efe3!important}
+.workstation .analystbrief{background:linear-gradient(125deg,#f4efe3,#d5ddeb)!important;border:2px solid #e9efe6!important;box-shadow:0 3px #e9efe6!important}
+.workstation .analystbrief b{color:#2a4059!important}
+.workstation .workhead{background:#f4efe3!important;border-bottom-color:#e9efe6!important}
+.flow-ribbon span{border:1px solid #e9efe6!important;background:#f4efe3!important}
+.flow-ribbon b{background:#e9efe6!important}
+.workstation .brief-goals>div{border:2px solid #e9efe6!important;background:#f4efe3!important;box-shadow:0 3px #e9efe6!important}
+.workstation .dictionary-card:nth-child(3n){background:#f4efe3!important;border-color:#e9efe6!important}
+.workstation .field-card:nth-child(3n) .field-symbol{background:#e9efe6!important}
+body.workstation{background:#f4efe3!important}
+body.workstation .app{background:radial-gradient(circle at 90% 0,#f4efe3,transparent 42%),#f5f4fc!important}
+body.workstation .sidebar{background:linear-gradient(165deg,#1f2d3d,#1f2d3d 80%)!important}
+body.workstation .wordmark small{color:#5f8460!important}
+body.workstation .mark{background:linear-gradient(140deg,#e9efe6,#7f9c7c)!important;border:2px solid #f4efe3!important;box-shadow:0 4px #1f2d3d!important}
+body.workstation .navlabel{color:#5f8460!important}
+body.workstation .nav button{color:#5f8460!important}
+body.workstation .nav button svg{color:#5f8460!important}
+body.workstation .nav button.active{background:linear-gradient(115deg,#e9efe6,#e9efe6)!important;color:#2a4059!important;border-color:#f4efe3!important;box-shadow:0 4px #1f2d3d!important}
+body.workstation .nav button.active svg{background:#f4efe3!important;color:#2a4059!important;border-color:#7f9c7c!important}
+body.workstation .sidehelp p,body.workstation .sidehelp .label{color:#5f8460!important}
+body.workstation .profile small{color:#5f8460!important}
+body.workstation .toolbar{border-bottom:2px solid #f4efe3!important}
+body.workstation .iconbtn{background:#f4efe3!important;border:1px solid #e9efe6!important;box-shadow:0 3px #e9efe6!important;color:#2a4059!important}
+body.workstation .searchbox{background:#f4efe3!important;border-color:#e9efe6!important}
+body.workstation .eyebrow{color:#2a4059!important}
+body.workstation .welcome h1{color:#2a4059!important}
+body.workstation .welcome .day{border:1px solid #e9efe6!important;color:#2a4059!important}
+body.workstation .game-playerbar{border:2px solid #e9efe6!important;box-shadow:0 4px #f4efe3!important}
+body.workstation .game-level{background:linear-gradient(145deg,#7f9c7c,#2a4059)!important;border:2px solid #e9efe6!important;box-shadow:0 3px #2a4059!important}
+body.workstation .game-score b{color:#2a4059!important}
+body.workstation .mission{background:radial-gradient(circle at 90% 10%,#7f9c7c,transparent 55%),linear-gradient(135deg,#2a4059,#2a4059)!important;border:2px solid #e9efe6!important;box-shadow:0 6px #2a4059,0 14px 28px #48417b20!important}
+body.workstation .mission-label{color:#5f8460!important}
+body.workstation .mission h2{text-shadow:0 3px #2a4059!important}
+body.workstation .mission p{color:#5f8460!important}
+body.workstation .mission .person small{color:#5f8460!important}
+body.workstation .game-mission-path span{color:#5f8460!important}
+body.workstation .game-mission-path span.current{background:#f4efe3!important;color:#2a4059!important;border-color:#f4efe3!important}
+body.workstation .game-mission-path i{color:#5f8460!important}
+body.workstation .panel{border:2px solid #f4efe3!important;box-shadow:0 4px #f4efe3!important}
+body.workstation .panelhead{background:#f4efe3!important;border-bottom:1px solid #e9efe6!important}
+body.workstation .panelhead h2{color:#2a4059!important}
+body.workstation .textbtn{color:#2a4059!important}
+body.workstation .message{border-color:#f4efe3!important}
+body.workstation .message .name{color:#2a4059!important}
+body.workstation .message.unread .name:before{background:#7f9c7c!important}
+body.workstation .message .team-avatar{border:2px solid #e9efe6!important;box-shadow:0 2px #e9efe6!important}
+body.workstation .primary{background:linear-gradient(#7f9c7c,#2a4059)!important;border:1px solid #e9efe6!important;box-shadow:0 3px #2a4059!important}
+body.workstation .primary:hover{background:linear-gradient(#7f9c7c,#7f9c7c)!important}
+body.workstation .secondary{color:#2a4059!important;border-color:#e9efe6!important;box-shadow:0 3px #e9efe6!important}
+body.workstation .tag{background:#f4efe3!important;color:#2a4059!important}
+body.workstation .data-token{border:1px solid #e9efe6!important;background:#f4efe3!important;color:#2a4059!important;box-shadow:0 3px #e9efe6!important}
+body.workstation .sectionhead h2{color:#2a4059!important}
+body.workstation .shortcut{border:2px solid #e9efe6!important;background:#f4efe3!important;box-shadow:0 4px #e9efe6!important;color:#2a4059!important}
+body.workstation .note{background:linear-gradient(135deg,#e3ecfc,#f4efe3)!important}
+body.workstation .filetable th{background:#f4efe3!important}
+body.workstation .filetable td{border-color:#f4efe3!important}
+body.workstation .filetable tr[data-file]:hover td{background:#f4efe3!important}
+body.workstation .statusbar{border-color:#e9efe6!important}
+body.workstation .page-title h1{color:#2a4059!important}
+body.workstation .tabs button.selected{background:#2a4059!important}
+body.workstation .task-emblem,body.workstation .stage-symbol{background:#f4efe3!important;color:#2a4059!important}
+body.workstation .stage.current{border-top-color:#7f9c7c!important}
+body.workstation .editor{background:#1f2d3d!important;color:#5f8460!important}
+body.workstation .topics button.chosen{background:#f4efe3!important;color:#2a4059!important}
+body.workstation .filecard:hover{border-color:#7f9c7c!important}
+body.workstation button:focus-visible,body.workstation a:focus-visible,body.workstation input:focus-visible,body.workstation select:focus-visible,body.workstation textarea:focus-visible{outline:3px solid #7f9c7c!important}
+body.workstation .mobile-nav{background:#1f2d3d!important;border-bottom:2px solid #1f2d3d!important}
+body.workstation .mobile-nav button{background:#2a4059!important;color:#5f8460!important;border-color:#2a4059!important;box-shadow:0 3px #1f2d3d!important}
+body.workstation .mobile-nav button.active{background:#e9efe6!important;color:#2a4059!important;border-color:#f4efe3!important}
+body.workstation .quick-launch{background:#1f2d3d!important;border-bottom:2px solid #1f2d3d!important}
+body.workstation .quick-launch button{background:#2a4059!important;color:#5f8460!important;border-color:#2a4059!important;box-shadow:0 3px #1f2d3d!important}
+body.workstation .quick-launch button.active{background:#e9efe6!important;color:#2a4059!important;border-color:#f4efe3!important}
+body.workstation .hc-score-panel{border:1px solid #e9efe6!important;box-shadow:0 5px #e9efe6!important;color:#2a4059!important}
+body.workstation .hc-score-track{background:#f4efe3!important}
+body.workstation .hc-score-criteria>div{border:1px solid #f4efe3!important}
+body.workstation .hc-score-footer{color:#2a4059!important}
+.sidebar .nav-more>summary{color:#5f8460!important}
+html body.workstation .nav button{color:#5f8460!important}
+html body.workstation .profile small{color:#5f8460!important}
+html body.workstation .task-row .task-emblem{background:#f4efe3!important}
+html body.workstation .hc-campaign-workspace :is(input,textarea){border-color:#e9efe6!important}
+html body.workstation .hc-campaign-workspace button:not(.hc-ex-interp *,.hc-valor,.ativo,.escolhida){border:1px solid #e9efe6!important}
+html body.workstation #quickNav.quick-launch button{color:#5f8460!important}
+.hc-tarefa-pedido{border:1px dashed #e9efe6!important}
+.hc-ex-etapas .agora{background:#7f9c7c!important}
