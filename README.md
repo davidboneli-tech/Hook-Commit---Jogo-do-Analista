@@ -156,6 +156,7 @@ O escritório é montado num **editor próprio**, que roda o motor do jogo em mo
 | 🔊 **Estúdio de som** | Cortar, mudar tom e velocidade, eco, graves e agudos, tocar ao contrário, enviar mp3 próprio |
 | 💡 **Estúdio de luz** | Acender só uma parte do objeto (tela, vidro, LED), com cor, brilho, efeito de piscar e luz no ambiente |
 | ⭐ **Objetos prontos** | Guardar um objeto já com som e luz e reusar depois (`.hcobjeto`) |
+| 🏷️ **Vistas por cargo** | Chave **Hoje · Pleno · Sênior**: cada peça diz em que cargo aparece (ex.: a mesa em L do pleno) |
 | ✨ **Claude** | Pedidos em português: "gira a impressora 90 graus" |
 
 <details>
@@ -168,6 +169,23 @@ O escritório é montado num **editor próprio**, que roda o motor do jogo em mo
 | ![Objeto](assets/esbocos/editor/editor_04_objeto.png) **🧱 Objeto** | |
 
 </details>
+
+---
+
+## 🚀 Vem aí na 1.4.0
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="assets/esbocos/v140/t1_boas_vindas.png" alt="Tour: boas-vindas"><br><b>🧭 Tour da Renata</b><br><sub>Na primeira vez no computador</sub></td>
+    <td align="center" width="33%"><img src="assets/esbocos/v140/t2_tarefas_clique.png" alt="Tour: clicar"><br><b>👆 Aprender fazendo</b><br><sub>Só o ícone da vez fica aceso</sub></td>
+    <td align="center" width="33%"><img src="assets/esbocos/v140/t3_dica_python.png" alt="Dica de primeira vez"><br><b>💡 Dicas de 1ª vez</b><br><sub>Python, SQL e HookZap</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/esbocos/v140/p1_chamado_e_conversa.png" alt="Promoção: conversa"><br><b>📩 O chamado</b><br><sub>Conversa com os seus números</sub></td>
+    <td align="center"><img src="assets/esbocos/v140/p2_equipe_aplaude.png" alt="Promoção: equipe"><br><b>👏 A equipe aplaude</b><br><sub>Em 3D, conforme o vínculo</sub></td>
+    <td align="center"><img src="assets/esbocos/v140/p3_carrossel_e_dia_seguinte.png" alt="Promoção: dia seguinte"><br><b>📊 Painel BI</b><br><sub>O presente de quem vira pleno</sub></td>
+  </tr>
+</table>
 
 ---
 
@@ -186,6 +204,7 @@ O escritório é montado num **editor próprio**, que roda o motor do jogo em mo
 └── 🧩 src/
     ├── 🛠️ editor_separado/      editor de cenário (UI, som, luz, vida, equipe, Claude)
     ├── 💻 computador_120/       computador do jogo (área de trabalho, apps, tema)
+    ├── 🚀 v140/                 1.4.0: tour, promoção, Painel BI, peças por cargo
     └── 🎞️ ferramentas_animacao/ conversão das animações do Mixamo (Blender)
 ```
 
@@ -206,6 +225,7 @@ O projeto segue **SemVer rígido** (`hook_commit_X.Y.Z.html`). Regra completa em
 
 | Versão | Destaque |
 |---|---|
+| 🚧 **1.4.0** | *Em construção:* tour do computador com a Renata, promoção como acontecimento, Painel BI no pleno, mesa nova do pleno |
 | 🟢 **1.3.x** | Vínculo em 6 níveis com cada colega, cenas novas e HookZap com menu de respostas |
 | 🔵 **1.2.x** | Computador novo: área de trabalho, editor Python, console SQL; versão pública dividida em pacotes |
 | 🟣 **1.1.x** | Animações do Mixamo em todos os NPCs, rotinas, portas e cenário de dois andares |
@@ -222,6 +242,10 @@ Z  →  correção ou ajuste
 
 - [x] 🛠️ Editor de cenário com estúdios de som e de luz
 - [x] ⭐ Objetos prontos com som e luz
+- [x] 🧭 Tour do computador com a Renata e dicas de primeira vez
+- [x] 🎉 Promoção com chamado, conversa, palmas e roupa nova girando em 3D
+- [x] 📊 Painel BI com filtros e gráficos (destrava no pleno)
+- [ ] 🪑 Mesa em L do pleno no cenário
 - [ ] 🧩 Juntar várias peças em uma só
 - [ ] 🎞️ Editor de animação
 - [ ] 🎮 Levar para o jogo o que o editor grava (rotinas, sons, luzes, movimentos)

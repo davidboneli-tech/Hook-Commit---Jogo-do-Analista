@@ -31,7 +31,7 @@
   /* seções abrem e fecham e lembram como ficaram */
   const estado=lerLS('hce-secoes',{});
   doca.querySelectorAll('details.hc-editor-card').forEach(d=>{const k=chaveCard(d);if(k in estado)d.open=estado[k];d.addEventListener('toggle',()=>{const s=lerLS('hce-secoes',{});s[chaveCard(d)]=d.open;gravarLS('hce-secoes',s);});});
-  cardPosicao();cardSom();cardLuz();cardMov();window.hceProntos?.card(novoCard);
+  cardPosicao();cardSom();cardLuz();cardMov();cardCargo();window.hceProntos?.card(novoCard);
   melhorarNumeros(doca);new MutationObserver(()=>melhorarNumeros(doca)).observe(doca,{childList:true,subtree:true});
   /* nome em snake_case, como no resto do editor */
   const nm=doca.querySelector('#hc-piece-name');if(nm){nm.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();doca.querySelector('[data-ed="rename"]')?.click();}});
@@ -62,16 +62,29 @@
    const tem=!!n?.mouseMesh,parado=!!extras.mouses?.[nome],sig=nome+tem+parado;if(sig===ult)return;ult=sig;
    box.innerHTML=!tem?'<div class="hce-sub">'+esc(nome||'Esta pessoa')+' não tem mouse que se mexe na mesa.</div>':`<label class="hce-chk2"><input type="checkbox" id="hce-mouse-on" ${parado?'':'checked'}> O mouse de ${esc(nome)} se mexe enquanto digita</label>`;
    const c=$('#hce-mouse-on');if(c)c.onchange=()=>{extras.mouses=extras.mouses||{};if(c.checked)delete extras.mouses[nome];else extras.mouses[nome]=true;root().hcMouseParado={...extras.mouses};ult='';};},600);}
+ /* [1.4.0] chave de vistas por cargo: Hoje (júnior) · Pleno · Sênior. Muda o que aparece (peças com "Em que cargo aparece")
+    e a sala do sênior (só na vista Sênior). Só muda a vista: o cenário salvo guarda tudo. */
  function chaveSenior(){const pil=[...document.querySelectorAll('.hce-topo .hce-pil')].find(p=>/sênior/i.test(p.textContent));if(!pil)return;
-  const [hoje,sen]=pil.querySelectorAll('button');for(const b of [hoje,sen]){b.disabled=false;b.removeAttribute('title');}
-  hoje.title='Como o jogador vê antes da promoção: a sala do canto do 2º andar fica vazia';sen.title='A sala com os móveis do sênior, para editar';
-  hoje.classList.remove('at');sen.classList.add('at');
-  const aplicar=mostrar=>{const E=ed(),F=E.floors[1],S=root().hcSalaSenior;if(!F?.pieces||!S)return;
-   const ir=()=>{const ids=new Set(S.pecas().map(p=>String(p.id)));let n=0;for(const p of F.pieces){if(!ids.has(String(p.id)))continue;
-     if(mostrar&&p.ocultoSenior){p.ocultoSenior=false;p.deleted=false;E.changed(p);n++;}else if(!mostrar&&!p.deleted){p.ocultoSenior=true;p.deleted=true;E.changed(p);n++;}}
-    hoje.classList.toggle('at',!mostrar);sen.classList.toggle('at',mostrar);aviso(mostrar?'⭐ Sala do sênior: '+n+' móveis à vista para editar.':'🪑 Sala de hoje: assim o jogador vê antes da promoção ('+n+' móveis escondidos).');};
-   if(E.cF()?.name!=='superior'){document.querySelector('#hce-andar [data-andar="1"]')?.click();setTimeout(ir,700);}else ir();};
-  hoje.onclick=()=>aplicar(false);sen.onclick=()=>aplicar(true);}
+  pil.removeAttribute('title');pil.title='Como o escritório fica em cada cargo do jogador';
+  pil.innerHTML='<button type="button" data-v="junior" title="Como o jogador júnior vê: sem a sala do sênior">🪑 Hoje</button><button type="button" data-v="pleno" title="Depois da promoção a pleno (ex.: a mesa em L)">📈 Pleno</button><button type="button" data-v="senior" class="at" title="Depois da promoção a sênior: com a sala do sênior">⭐ Sênior</button>';
+  const salaSenior=mostrar=>{const E=ed(),F=E.floors[1],S=root().hcSalaSenior;if(!F?.pieces||!S)return 0;const ids=new Set(S.pecas().map(p=>String(p.id)));let n=0;
+   for(const p of F.pieces){if(!ids.has(String(p.id)))continue;if(mostrar&&p.ocultoSenior){p.ocultoSenior=false;p.deleted=false;E.changed(p);n++;}else if(!mostrar&&!p.deleted&&!p.ocultoCargo){p.ocultoSenior=true;p.deleted=true;E.changed(p);n++;}}return n;};
+  const NOMES={junior:'🪑 Hoje: como o jogador júnior vê o escritório.',pleno:'📈 Pleno: depois da primeira promoção.',senior:'⭐ Sênior: com a sala do sênior.'};
+  const ir=(v,quieto)=>{const E=ed();if(!E)return;const antes=E.cF()?.name;
+   const fim=()=>{salaSenior(v==='senior');try{root().hcCargo?.vista(v);}catch{}window.hceVistaCargo=v;pil.querySelectorAll('button').forEach(b=>b.classList.toggle('at',b.dataset.v===v));
+    const n=(root().hcCargo?.lista?.()||[]).length;if(!quieto)aviso(NOMES[v]+(n?' ('+n+' peça'+(n>1?'s':'')+' com cargo marcado)':''));};
+   if(v==='senior'&&antes!=='superior'){document.querySelector('#hce-andar [data-andar="1"]')?.click();setTimeout(fim,700);}else fim();};
+  pil.querySelectorAll('button').forEach(b=>b.onclick=()=>ir(b.dataset.v));
+  const espera=setInterval(()=>{if(root().hcCargo&&ed()?.floors?.[1]?.pieces){clearInterval(espera);ir('senior',true);}},800);}
+ /* [1.4.0] cartão "Em que cargo aparece" (peças por cargo: ex.: a mesa do jogador só júnior, a mesa em L do pleno em diante) */
+ function cardCargo(){const d=novoCard('hce-c-cargo','🏷️ Em que cargo aparece',`<div class="hce-cc-1" id="hce-cargo"></div>`);let ult='';
+  setInterval(()=>{const box=$('#hce-cargo');if(!box)return;const p=sel(),C=root().hcCargo;const c=p&&C?C.de(p):'';const sig=(p?chaveP(p):'nada')+'|'+c+'|'+(window.hceVistaCargo||'');if(sig===ult)return;ult=sig;
+   if(!p||!C){box.innerHTML='<div class="hce-sub">Escolha um objeto no escritório.</div>';return;}
+   const OP=[['','Sempre (todos os cargos)'],['junior','Só júnior (some na promoção a pleno)'],['pleno','Do pleno em diante'],['senior','Só sênior']];
+   box.innerHTML=`<select id="hce-cargo-q">${OP.map(([v,t])=>`<option value="${v}" ${v===c?'selected':''}>${t}</option>`).join('')}</select>
+    <p class="hce-sub" style="margin:6px 0 0">Ex.: a mesa do júnior em "Só júnior" e a mesa em L em "Do pleno em diante". Use a chave <b>Hoje · Pleno · Sênior</b> no alto para ver cada cargo.</p>`;
+   $('#hce-cargo-q').onchange=e=>{const v=e.target.value,E=ed();E.pushUndo?.(p);C.definir(p,v);E.changed(p);ult='';
+    aviso(p.deleted?'🏷️ Marcado. Nesta vista ele fica escondido: troque para '+(v==='junior'?'Hoje':v==='pleno'?'Pleno':'Sênior')+' para ver.':'🏷️ '+(OP.find(o=>o[0]===v)?.[1]||'Sempre')+'.');};},500);}
  const chaveCard=d=>[...d.classList].find(c=>/^hc-|^hce-/.test(c)&&c!=='hc-editor-card')||d.querySelector('summary')?.textContent||'';
  function irPara(pg){pagina=pg;const t=doca.querySelector(`[data-editor-tab="${pg}"]`);t?.click();doca.dataset.hcePg=pg;   /* a página visível é decidida pelo CSS (a camada hcx insistia em voltar para Objeto) */doca.querySelector('.hc-editor-workspace')?.scrollTo(0,0);doca.querySelectorAll('.hce-doca-abas [data-pg]').forEach(b=>b.classList.toggle('at',b.dataset.pg===pg));}
  function trocar(m){modo=m;if(!doca)return;

@@ -47,6 +47,9 @@ h = vida_motor.patch_editor(h)
 import luz_motor   # estúdio de luz: luzes no shader + câmera para escolher a parte
 h = luz_motor.patch_motor(h)
 h = luz_motor.patch_editor(h)
+sys.path.insert(0, os.path.join(aqui, '..', 'v140'))
+import cargo_motor   # [1.4.0] peças por cargo (vista Hoje / Pleno / Sênior)
+h = cargo_motor.patch_motor(h)
 n_chamadas = h.count('desenharVida();')
 assert n_chamadas >= 1, 'desenharVida() não é chamada'
 h = h.replace('desenharVida();', 'desenharVida();hceDesenharMao();')

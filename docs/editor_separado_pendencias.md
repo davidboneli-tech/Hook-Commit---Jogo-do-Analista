@@ -95,3 +95,9 @@ Situação: ✅ feito e testado · ⚠️ feito em parte (a nota explica) · ⬜
 | E7 | Salvar o objeto editado (ex.: impressora com som e LEDs) num arquivo para baixar e abrir depois, já pré-salvo. | ✅ Versão 9: cartão **⭐ Objeto pronto**. Guarda medidas, giro, inclinação, espelho, altura, som (com os ajustes do estúdio; se for som seu, o áudio vai junto), luzes e movimento. Opções: ⭐ Guardar nos meus objetos prontos (fica no catálogo, em "⭐ Meus objetos prontos", e é só arrastar), ⬇ Baixar .hcobjeto (arquivo para guardar no computador) e ⬆ Abrir .hcobjeto. O ✕ no catálogo tira um objeto pronto da lista. ⚠️ Baixar e o banco só funcionam no link do claude.ai. |
 
 Fonte: elaborado pelo autor (2026).
+
+## F. Versão 10 (27/11): vistas por cargo
+| # | O que | Situação |
+|---|---|---|
+| F1 | Chave Hoje / Pleno / Sênior no alto (antes: Sala de hoje / Sala do sênior). | ✅ Testada no navegador de teste. Sênior mostra a sala do sênior; Hoje e Pleno escondem. |
+| F2 | Cartão "🏷️ Em que cargo aparece" no objeto: Sempre, Só júnior, Do pleno em diante, Só sênior. | ✅ Testado com uma mesa: some na vista Pleno, volta em Hoje. O ⬇ .json e o 💾 Salvar levam a marca. |

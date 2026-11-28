@@ -1,0 +1,45 @@
+/* [1.4.0] Painel BI */
+body.workstation[data-view="bi"] main.main>.content{padding:0!important;overflow:auto!important}
+body.workstation main.main .hc-app-view:has(.hcb){padding:0!important;max-width:none!important}
+.hcb{padding:22px 26px 18px;background:#fbf8f0;color:#1f2d3d;font-family:Nunito,"Segoe UI",system-ui,sans-serif;min-height:100%;box-sizing:border-box}
+.hcb-top{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:16px}
+.hcb-top h2{margin:0;font-size:26px;color:#2a4059}
+.hcb-top small{color:#5c6b7a;font-size:13px}
+.hcb-filtros{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;border-radius:14px;padding:4px}
+.hcb-f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#5c6b7a;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.hcb-f select{font:15px inherit;font-family:inherit;padding:7px 10px;border-radius:10px;border:1px solid #d9d0bd;background:#fff;color:#1f2d3d;min-width:140px;text-transform:none;letter-spacing:0}
+.hcb-limpa{all:unset;cursor:pointer;font-size:14px;color:#b5473a;font-weight:700;padding:8px 10px;border-radius:10px}
+.hcb-limpa:hover{background:#f6e3df}
+.hcb-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px;border-radius:16px;padding:4px}
+.hcb-kpis>div{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 2px 0 #e8e0cf}
+.hcb-kpis span{display:block;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#4a8f8a}
+.hcb-kpis b{font-size:26px;color:#2a4059}
+.hcb-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;border-radius:16px;padding:4px}
+.hcb-card{background:#fff;border-radius:16px;padding:14px 16px 10px;box-shadow:0 2px 0 #e8e0cf;min-width:0}
+.hcb-card h3{margin:0 0 8px;font-size:14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#5f8460}
+.hcb-svg{width:100%;height:auto;display:block;overflow:visible}
+.hcb-svg .hcb-l{font:13px Nunito,"Segoe UI",sans-serif;fill:#1f2d3d}
+.hcb-svg .hcb-v{font:600 12px Nunito,"Segoe UI",sans-serif;fill:#5c6b7a}
+.hcb-bar{cursor:pointer}
+.hcb-bar:hover rect,.hcb-bar:hover path,path.hcb-bar:hover{filter:brightness(1.12)}
+.hcb-rosca{display:flex;align-items:center;gap:18px}
+.hcb-rosca ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px;flex:1}
+.hcb-rosca li{display:flex;align-items:center;gap:8px;padding:3px 6px;border-radius:8px}
+.hcb-rosca li:hover{background:#f3eee2}
+.hcb-rosca li i{width:12px;height:12px;border-radius:3px;flex:none}
+.hcb-rosca li b{margin-left:auto;color:#5c6b7a}
+.hcb-rod{margin:12px 0 0;font-size:13px;color:#5c6b7a}
+.hcb-trava{padding:40px;text-align:center;font-size:18px;color:#5c6b7a}
+.hcb-luz{box-shadow:0 0 0 4px #f0c654,0 0 30px 6px rgba(240,198,84,.5)!important}
+.hcb-dica{position:fixed;z-index:8600;width:440px;max-width:calc(100vw - 32px);background:#fffdf7;border-radius:16px;padding:14px 16px;box-shadow:0 14px 34px rgba(0,0,0,.35);display:flex;gap:12px;font:15px/1.5 Nunito,"Segoe UI",system-ui,sans-serif;color:#1f2d3d}
+.hcb-dica img{width:54px;height:54px;border-radius:50%;object-fit:cover;object-position:top;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25);flex:none}
+.hcb-dica>div>b{color:#b5622b;display:block;margin-bottom:2px}
+.hcb-dp{margin-top:10px;display:flex;justify-content:flex-end;gap:8px}
+.hcb-b1{font-family:inherit;cursor:pointer;border:0;background:linear-gradient(#f5c84a,#e6ad2a);color:#3b2a05;font-weight:800;padding:8px 16px;border-radius:11px;box-shadow:0 3px 0 #b9851a;font-size:14px}
+.hcb-b2{font-family:inherit;cursor:pointer;border:0;background:none;color:#6b7684;font-size:14px;padding:8px 10px}
+.hcd-ic.hcb-brilho .q{box-shadow:0 0 0 5px #f0c654,0 0 36px 12px rgba(240,198,84,.6)!important;animation:hct-pulso 1.6s ease-in-out infinite}
+.hcd-cad[hidden]{display:none!important}
+@media (max-width:900px){.hcb-kpis{grid-template-columns:repeat(2,1fr)}.hcb-grade{grid-template-columns:1fr}}
+.hcb-svg *{stroke:none!important;stroke-width:0!important}
+.hcb-svg .sel{stroke:#1f2d3d!important;stroke-width:2px!important}
+.hcb-svg text{font-weight:600!important;-webkit-text-stroke:0!important;letter-spacing:0!important}
