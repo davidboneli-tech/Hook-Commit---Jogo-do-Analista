@@ -35,6 +35,11 @@ h = nomes_snake.patch_regras(h); print('nomes')
 import correcoes_140
 h = correcoes_140.aplicar(h); print('correções')
 
+# 2b1. revisão das tarefas (gabaritos, datas, donos) e da história (cronologia, mistérios, afinidade, licença da Helena)
+import tarefas_140, historia_140
+h = tarefas_140.aplicar(h); print('tarefas')
+h = historia_140.aplicar(h); print('história')
+
 # 2b2. vídeo final do David + foto de boas-vindas da aparência do jogador (video_final/)
 import video_final_140
 h = video_final_140.aplicar(h); print('vídeo final')
