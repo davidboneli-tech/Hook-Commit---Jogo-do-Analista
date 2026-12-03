@@ -26,7 +26,7 @@ h = troca(h, "if(e.key!=='t'&&e.key!=='T')return;", "return;   /* [público] ata
 # ---- 3. mouse animado da Helena e do Marcos fora (as mesas já têm mouse no cenário)
 h, n = re.subn(r"transformNpc\(npc,npc\.mouseMesh,6\);\s*draw\('npc-mouse-'\+actor\.meta\.id,npc\.mouseMesh\);return true;",
           "if(npc.name!=='Helena'&&npc.name!=='Marcos'){transformNpc(npc,npc.mouseMesh,6);draw('npc-mouse-'+actor.meta.id,npc.mouseMesh);}return true;   /* [público] sem mouse animado na Helena e no Marcos */", h)
-assert n == 1, ('mouse', n)
+assert n == 1 or (n == 0 and 'hcMouseEmbutido' in h), ('mouse', n)   # 1.4.0: o embutidos_motor já tira esse mouse
 # ---- 4. Renata: "Recursos Humanos" (código, módulos e a página do computador)
 h = h.replace('Pessoas e desenvolvimento', 'Recursos Humanos')
 
