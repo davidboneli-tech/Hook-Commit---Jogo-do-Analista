@@ -47,6 +47,8 @@ h = porta_140.aplicar(h); print('gesto da porta')
 # 2b2. vídeo final do David + foto de boas-vindas da aparência do jogador (video_final/)
 import video_final_140
 h = video_final_140.aplicar(h); print('vídeo final')
+import creditos_140
+h = creditos_140.aplicar(h); print('créditos do rato')   # Mewn, CC-BY 4.0
 
 # 2c. animações de NPC refeitas (anim_npc/<npc>/: model.json, <clip>.bin.gz) trocam os arquivos embutidos (mesma conta do assemble.py)
 import re, base64
