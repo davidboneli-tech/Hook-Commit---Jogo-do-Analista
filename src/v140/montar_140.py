@@ -41,6 +41,8 @@ h = tarefas_140.aplicar(h); print('tarefas')
 h = historia_140.aplicar(h); print('história')
 import retratos_140
 h = retratos_140.aplicar(h); print('retratos')
+import porta_140
+h = porta_140.aplicar(h); print('gesto da porta')
 
 # 2b2. vídeo final do David + foto de boas-vindas da aparência do jogador (video_final/)
 import video_final_140
