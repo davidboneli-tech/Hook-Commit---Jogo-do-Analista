@@ -71,6 +71,8 @@ if dados_editor:
     if not os.path.exists(os.path.join(dados_editor, 'glb.json')):
         glb_140.montar(dados_editor)   # 2.7: .glb importados no editor (copa, estante vermelha, rato)
     h = editor_dados.aplicar(h, dados_editor); print('dados do editor')
+    import gaveta_140
+    h = gaveta_140.aplicar(h); print('gavetas do arquivo de aço')   # 04/12: cima (NPCs) e baixo (jogadores), 30 cm
 
 open(dst, 'w', encoding='utf-8', newline='').write(h)
 shutil.rmtree(tmp, ignore_errors=True)
