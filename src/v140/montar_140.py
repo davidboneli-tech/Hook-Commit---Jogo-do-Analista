@@ -79,6 +79,8 @@ if dados_editor:
     h = gaveta_140.aplicar(h); print('gavetas do arquivo de aço')   # 04/12: cima (NPCs) e baixo (jogadores), 30 cm
     import conversa_140
     h = conversa_140.aplicar(h)   # 04/12: na conversa o NPC para de teclar e vira para o jogador
+    import maos_140
+    h = maos_140.aplicar(h, dados_editor)   # 04/12: objeto na mão (equipe/maos → maos.json): celular da Helena, caneta da Bianca
 
 open(dst, 'w', encoding='utf-8', newline='').write(h)
 shutil.rmtree(tmp, ignore_errors=True)

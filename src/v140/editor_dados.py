@@ -6,6 +6,7 @@ A pasta tem os documentos tirados do banco do editor (editor_exportar.py):
   vida.json     vida/ajustes (tipos, perfis, lugares fixos, ajustes dos móveis)
   sons.json     {ref: base64 do áudio} dos sons enviados pelo David ('m:id') e das versões editadas já prontas
   glb.json      {id: {cat, nome, base64}} dos .glb importados (opcional)
+  maos.json     equipe/maos: o campo dados (JSON) do banco, objeto na mão de cada NPC por clipe (lido por maos_140.py)
 O que entra no jogo:
   2.1 cenário salvo (vira o layout padrão; a revisão nova faz o navegador trocar o rascunho antigo)
   2.2 rotinas da aba Vida      2.3 sons dos objetos (quando usam / sempre)      2.4 luzes (estúdio de luz: editor_luz.js)
