@@ -58,10 +58,14 @@
  /* 🖱️ mouse da mesa (Helena, Marcos...): se mexe ou fica parado — vale no editor e no jogo (próxima build) */
  function cardMouse(){const pg=doca.querySelector('[data-editor-page="npcs"]');if(!pg)return;const d=document.createElement('details');d.className='hc-editor-card hce-c-mouse';d.open=true;
   d.innerHTML='<summary>🖱️ Mouse da mesa</summary><div class="hc-card-controls hce-cc"><div class="hce-cc-1" id="hce-mouse"></div></div>';pg.append(d);
-  let ult='';setInterval(()=>{const s=document.getElementById('hc-npc-select'),nome=s?.value,n=ed()?.npcsLista?.().find(q=>q.name===nome);const box=$('#hce-mouse');if(!box)return;
+  const SEM_MOUSE=new Set(['Helena','Marcos','Sérgio']);   /* [04/12] o do Sérgio também saiu (pedido do David) */
+  let ult='';setInterval(()=>{
+   /* [04/12] o motor desta montagem ainda desenha o mouse embutido do Sérgio: esvazia a malha dele */
+   for(const q of ed()?.npcsLista?.()||[])if(SEM_MOUSE.has(q.name)&&q.mouseBase?.length&&!root().hcMouseEmbutido){q.mouseBase=new Float32Array(0);q.mouseMesh=new Float32Array(0);}
+   const s=document.getElementById('hc-npc-select'),nome=s?.value,n=ed()?.npcsLista?.().find(q=>q.name===nome);const box=$('#hce-mouse');if(!box)return;
    const tem=!!n?.mouseMesh,parado=!!extras.mouses?.[nome],sig=nome+tem+parado;if(sig===ult)return;ult=sig;
-   /* [30/11] o mouse embutido (Helena, Marcos) saiu: o mouse da mesa agora é um objeto do catálogo, com posição livre */
-   const saiu=tem&&(nome==='Helena'||nome==='Marcos');
+   /* [30/11] o mouse embutido (Helena, Marcos e, desde 04/12, Sérgio) saiu: o mouse da mesa agora é um objeto do catálogo, com posição livre */
+   const saiu=tem&&SEM_MOUSE.has(nome);
    box.innerHTML=tem&&!saiu?`<label class="hce-chk2"><input type="checkbox" id="hce-mouse-on" ${parado?'':'checked'}> O mouse de ${esc(nome)} se mexe enquanto digita</label>`:'<div class="hce-sub">'+(saiu?'O mouse que vinha junto com '+esc(nome)+' saiu. ':'')+'Para pôr um mouse na mesa, arraste um <b>mouse_computador</b> do catálogo (à esquerda) e ajuste em 📐 Posição X · Y · Z e Girar.</div>';
    const c=$('#hce-mouse-on');if(c)c.onchange=()=>{extras.mouses=extras.mouses||{};if(c.checked)delete extras.mouses[nome];else extras.mouses[nome]=true;root().hcMouseParado={...extras.mouses};ult='';};},600);}
  /* [1.4.0] chave de vistas por cargo: Hoje (júnior) · Pleno · Sênior. Muda o que aparece (peças com "Em que cargo aparece")
