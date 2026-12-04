@@ -65,6 +65,10 @@ if os.path.isdir(anim):
             h = h[:a0] + base64.b64encode(open(os.path.join(anim, npc, f), 'rb').read()).decode() + h[a1:]
             print('animação', npc, f)
 
+# 2d. animação "procurar" dos seis players júnior (anim_player/<player>/), para a gaveta de baixo do arquivo de aço
+import player_procurar_140
+h = player_procurar_140.aplicar(h)
+
 # 3. parte B: dados do editor
 if dados_editor:
     import editor_dados, glb_140
