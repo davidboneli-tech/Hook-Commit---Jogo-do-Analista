@@ -146,6 +146,10 @@ if __name__ == '__main__':
         if len(ids) == 1: apelido[ids[0]] = a
         else:
             for k, cid in enumerate(ids): apelido[cid] = f'{a}_{chr(97+k) if k < 26 else k}'
+    # 03/12/2026: limpeza do catálogo pedida pelo David (nomes vagos ou com número ganharam nome descritivo)
+    import os
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'limpeza_catalogo_0312.json')
+    if os.path.exists(f): apelido.update(json.load(open(f, encoding='utf-8'))['por_id'])
     # tradução dos nomes de peça (o editor usa isto para renomear o que já está no escritório)
     pecas = {}
     for p in d['pecas']:

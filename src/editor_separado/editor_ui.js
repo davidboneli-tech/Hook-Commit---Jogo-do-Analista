@@ -79,11 +79,11 @@
   const guarda=()=>{esconder();try{const E2=ed();if(E2&&!E2.state.on){E2.setEdit(true);ultimo='';}}catch{}try{for(const m of globalThis.hcPausa?.ativos?.()||[])hcPausa.liberar(m);}catch{}};
   guarda();setInterval(guarda,800);
   const topo=document.createElement('div');topo.className='hce hce-topo';
-  topo.innerHTML=`<div class="hce-marca"><img alt="" src="${esc(window.__hceLogo||'')}">Editor<small>Hook &amp; Commit</small></div>
+  topo.innerHTML=`<div class="hce-marca"><img alt="" src="${esc(window.__hceLogo||'')}">Editor<small>Hook &amp; Commit</small><span class="hce-selo" title="Versão do editor de cenário (sobe um número a cada publicação)">versão 26</span></div>
    <div class="hce-pil" id="hce-andar"><button data-andar="0" class="at">🏢 Térreo</button><button data-andar="1">⬆ 2º andar</button></div>
    <div class="hce-pil" title="Chave da sala do sênior: chega na parte 4"><button class="at" disabled>🪑 Sala de hoje</button><button disabled>⭐ Sala do sênior</button></div>
    <div class="hce-cams">${CAMS.map(([ic,t],i)=>`<button class="hce-cam ${i?'':'at'}" data-cam="${i}" title="${esc(t)}">${ic}</button>`).join('')}<button class="hce-cam" data-zoom="-" title="Afastar">➖</button><button class="hce-cam" data-zoom="+" title="Aproximar">➕</button></div>
-   <div class="hce-dir-topo"><button class="hce-bt cinza" data-acao="desfazer" title="Ctrl+Z">↶ Desfazer</button><button class="hce-bt cinza" data-acao="baixar" title="Baixar uma cópia do cenário em .json">⬇ .json</button><button class="hce-bt verde" data-acao="salvar">💾 Salvar</button><button class="hce-bt claude" disabled title="O Claude dentro do editor chega na parte 4">✨ Claude</button></div>`;
+   <div class="hce-dir-topo"><button class="hce-bt cinza" data-acao="desfazer" title="Ctrl+Z">↶ Desfazer</button><button class="hce-bt cinza" data-acao="baixar" title="Baixar uma cópia de TUDO em .json: cenário, equipe, vida, som, luz, movimento, .glb e seus sons">⬇ .json</button><button class="hce-bt cinza" data-acao="abrir" title="Abrir uma cópia .json (completa ou só do cenário)">⬆</button><button class="hce-bt verde" data-acao="salvar">💾 Salvar</button><button class="hce-bt claude" disabled title="O Claude dentro do editor chega na parte 4">✨ Claude</button></div>`;
   const esq=document.createElement('div');esq.className='hce hce-esq';
   esq.innerHTML=`<div class="hce-tit">📦 Objetos <span class="hce-sub" style="margin-left:auto" id="hce-ncat"></span></div>
    <input class="hce-busca" id="hce-busca" placeholder="🔎 Procurar objeto…" autocomplete="off">
@@ -95,7 +95,7 @@
   const baixo=document.createElement('div');baixo.className='hce hce-baixo';
   baixo.innerHTML=[['🪑','Cenário','cenario',1],['🧑‍💼','Equipe','equipe',0],['🌱','Vida','vida',0]].map(([e,t,m,a])=>`<button class="hce-modo ${a?'at':''}" data-modo="${m}" ${a?'':'disabled title="Abrindo…"'}>${e} ${t}</button>`).join('')+`<div class="hce-dica" id="hce-dica">💡 Clique num objeto para mexer · arraste para mover · Shift solta da grade · Ctrl+Z desfaz</div>`;
   const flut=document.createElement('div');flut.className='hce hce-flut';flut.id='hce-flut';flut.hidden=true;
-  flut.innerHTML=`<button data-f="girar" title="Girar 45°">↻</button><button data-f="copiar" title="Copiar">⧉</button><button data-f="travar" title="Travar / destravar">🔒</button><button data-f="apagar" class="x" title="Apagar">🗑️</button>`;
+  flut.innerHTML=`<button data-f="girar" title="Girar 45°">↻</button><button data-f="copiar" title="Copiar">⧉</button><button data-f="trocar" title="Trocar por outro objeto do catálogo (fica no mesmo lugar)">🔁</button><button data-f="travar" title="Travar / destravar">🔒</button><button data-f="apagar" class="x" title="Apagar">🗑️</button>`;
   const av=document.createElement('div');av.className='hce-aviso';av.id='hce-aviso';
   document.body.append(topo,esq,dir,baixo,flut,av);
   window.dispatchEvent(new Event('resize'));
@@ -107,10 +107,15 @@
  }
 
  /* ---------- catálogo ---------- */
- function itens(){return (ed()?.catalog||[]).filter(it=>!it.hiddenCatalog);}
+ /* [v25] ✕ tirar do catálogo: a lista fica em extras.ocultos (o 💾 do banco guarda); ↩ volta em "🗑 Tirados" */
+ const TIR='🗑 Tirados do catálogo';
+ const tirados=()=>window.hceExtras?.()?.ocultos||[];
+ function itens(){const o=new Set(tirados());return (ed()?.catalog||[]).filter(it=>!it.hiddenCatalog&&!o.has(it.id));}
+ function tirar(it,volta){const X=window.hceExtras?.();if(!X)return;const o=new Set(X.ocultos||[]);if(volta)o.delete(it.id);else o.add(it.id);X.ocultos=[...o];window.hceSalvarExtras?.();
+  if(volta&&!X.ocultos.length)catAtual='Todos';montarCatalogo();aviso(volta?'↩ "'+apelido(it)+'" voltou ao catálogo':'✕ "'+apelido(it)+'" saiu do catálogo. Para trazer de volta: categoria "'+TIR+'".');}
  function montarCatalogo(){
   const lista=itens(),cont={};for(const it of lista){const c=it.category||'Outros';cont[c]=(cont[c]||0)+1;}
-  const PEQ=lista.filter(pequeno).length;cont['🧩 Pequenos']=PEQ;const PR=window.hceProntos?.CAT;if(PR)cont[PR]=window.hceProntos.lista().length;const cats=['Todos',...(PR?[PR]:[]),'🧩 Pequenos',...Object.entries(cont).filter(([c])=>c!=='🧩 Pequenos'&&c!==PR).sort((a,b)=>b[1]-a[1]).map(x=>x[0])];
+  const PEQ=lista.filter(pequeno).length;cont['🧩 Pequenos']=PEQ;const PR=window.hceProntos?.CAT;if(PR)cont[PR]=window.hceProntos.lista().length;const NT=tirados().length;if(NT)cont[TIR]=NT;const cats=['Todos',...(PR?[PR]:[]),'🧩 Pequenos',...Object.entries(cont).filter(([c])=>c!=='🧩 Pequenos'&&c!==PR&&c!==TIR).sort((a,b)=>b[1]-a[1]).map(x=>x[0]),...(NT?[TIR]:[])];if(!cats.includes(catAtual))catAtual='Todos';
   /* [3a] categorias num menu de uma linha (os botões ocupavam metade da coluna — David, 27/11) */
   $('#hce-chips').innerHTML=`<select class="hce-busca hce-catsel" id="hce-catsel" aria-label="Categoria">${cats.map(c=>`<option value="${esc(c)}" ${c===catAtual?'selected':''}>${c==='Todos'?'🗂️ Todas as categorias':esc(c)+' ('+cont[c]+')'}</option>`).join('')}</select>`;
   $('#hce-catsel').onchange=e=>{catAtual=e.target.value;catLimite=60;desenharItens();};
@@ -128,6 +133,10 @@
     const x=document.createElement('button');x.className='hce-it-x';x.title='Tirar dos objetos prontos';x.textContent='✕';x.onpointerdown=e=>e.stopPropagation();x.onclick=e=>{e.stopPropagation();PR.apagar(o);};b.append(x);
     b.addEventListener('pointerdown',e=>PR.arrastar(o,b,e));box.append(b);}
    if(!L.length)box.innerHTML='<div class="hce-vazio" style="grid-column:1/-1"><b>⭐</b>Nenhum objeto pronto ainda. Escolha um objeto, edite som e luz e use "⭐ Guardar" no painel da direita.</div>';return;}
+  if(catAtual===TIR){const o=new Set(tirados()),L=(E.catalog||[]).filter(it=>o.has(it.id));$('#hce-ncat').textContent=L.length+' itens';box.replaceChildren();
+   for(const it of L){const b=document.createElement('div');b.className='hce-it';b.title=apelido(it)+' (tirado do catálogo)';if(E.thumb){const c=document.createElement('canvas');try{E.thumb(c,it);}catch{}b.append(c);}
+    const n=document.createElement('span');n.textContent=apelido(it);b.append(n);const v=document.createElement('button');v.className='hce-it-x hce-it-volta';v.title='Voltar para o catálogo';v.textContent='↩';v.onclick=e=>{e.stopPropagation();tirar(it,true);};b.append(v);box.append(b);}
+   return;}
   const busca=snake(catBusca).replace(/_/g,' ');
   const lista=itens().filter(it=>(catAtual==='Todos'||(catAtual==='🧩 Pequenos'?pequeno(it):(it.category||'Outros')===catAtual))&&(!catBusca||(apelido(it)+' '+it.name+' '+(it.category||'')+' '+(it.pack||'')).toLowerCase().includes(catBusca)||apelido(it).replace(/_/g,' ').includes(busca)));
   $('#hce-ncat').textContent=lista.length+' itens';
@@ -136,6 +145,7 @@
    const b=document.createElement('div');b.className='hce-it';b.title=apelido(it)+(it.size?` · ${it.size.map(n=>(+n).toFixed(2)).join(' × ')} m`:'');
    if(E.thumb){const c=document.createElement('canvas');try{E.thumb(c,it);}catch{}b.append(c);}else{const s=document.createElement('div');s.style.fontSize='30px';s.textContent=ICONE(it.name);b.append(s);}
    const n=document.createElement('span');n.textContent=apelido(it);b.append(n);
+   const x=document.createElement('button');x.className='hce-it-x';x.title='Tirar do catálogo (não apaga o que já está no escritório)';x.textContent='✕';x.onpointerdown=e=>e.stopPropagation();x.onclick=e=>{e.stopPropagation();tirar(it);};b.append(x);
    b.addEventListener('pointerdown',e=>{try{E.beginCatalogDrag(it,b,e);}catch{}});
    box.append(b);
   }
@@ -150,7 +160,7 @@
    if(b.dataset.cam!=null){const E=ed();if(E.setCameraPreset)E.setCameraPreset(+b.dataset.cam);else document.querySelectorAll('.hc-preset-cameras button')[+b.dataset.cam]?.click();topo.querySelectorAll('[data-cam]').forEach(x=>x.classList.toggle('at',x===b));if(+b.dataset.cam===5)aviso('Câmera livre: W A S D andam, botão direito olha, R/F sobe e desce');return;}
    if(b.dataset.zoom){zoomIdx=Math.max(0,Math.min(2,zoomIdx+(b.dataset.zoom==='+'?1:-1)));clicar(`[data-zoom="${ZOOMS[zoomIdx]}"]`);return;}
    if(b.dataset.andar!=null){const E=ed(),atual=E.cF()?.name==='superior'?1:0;if(+b.dataset.andar!==atual){clicar('#hc-floor');setTimeout(()=>{marcarAndar();window.dispatchEvent(new Event('resize'));},400);}return;}
-   const a=b.dataset.acao;if(a==='desfazer'){const E=ed();if(E.undoEdit)E.undoEdit();else clicar('[data-ed="undo"]');ultimo='';}else if(a==='salvar')salvar();else if(a==='baixar')baixar();
+   const a=b.dataset.acao;if(a==='desfazer'){const E=ed();if(E.undoEdit)E.undoEdit();else clicar('[data-ed="undo"]');ultimo='';}else if(a==='salvar')salvar();else if(a==='baixar')baixar();else if(a==='abrir')abrirCopia();
   });
   flut.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;acao(b.dataset.f);});
   document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;if(e.key==='Delete'&&ed()?.state?.sel){e.preventDefault();acao('apagar');}});
@@ -161,7 +171,15 @@
   else if(f==='copiar')E.copySel();
   else if(f==='travar')E.lockSel(!p.userLocked);
   else if(f==='apagar')E.deleteSel();
+  else if(f==='trocar')window.hceEscolherObjeto?.(id=>trocarPor(p,id),'todos');
   ultimo='';}
+ /* [v25] 🔁 Trocar por…: o objeto novo entra no mesmo lugar, virado para o mesmo lado; o antigo sai (Ctrl+Z volta) */
+ function trocarPor(v,id){const E=ed(),F=E.cF();if(!v||!F||String(v.catalogId||v.catalog||'')===id)return;
+  let p;try{p=E.addCatalog(F,id);}catch(e){aviso('⚠️ Não consegui trocar ('+(e.message||e)+')');return;}if(!p)return;
+  p.dx=(v.cx+(v.dx||0))-(p.cx||0);p.dz=(v.cz+(v.dz||0))-(p.cz||0);p.dy=(v.y0+(v.dy||0))-(p.y0||0);p.rot=v.rot||0;if(v.tiltX)p.tiltX=v.tiltX;if(v.tiltZ)p.tiltZ=v.tiltZ;if(v.userLocked)p.userLocked=true;
+  E.applyPiece(F,p);E.pushUndo(v);v.deleted=true;E.applyPiece(F,v);
+  E.state.undo.push({created:[p],floor:E.floors.indexOf(F)});E.state.multi?.clear?.();E.state.sel=p;E.changed(p);ultimo='';
+  aviso('🔁 Trocado. Ctrl+Z desfaz (duas vezes: tira o novo e devolve o antigo).',4000);}
  function girar(d){const E=ed(),p=E.state.sel;if(!p)return;const alvo=Math.round(p.rot*90)+d;
   if(E.setRotationDegrees){const antes=p.rot;E.setRotationDegrees(alvo);if(Math.abs(p.rot-antes)<1e-9&&!p.userLocked)aviso('Sem espaço para girar aqui. Afaste da parede ou ligue "Deixar encostar na parede".');}
   else{valor('#hc-rotation-degrees',alvo);clicar('[data-ed="rotation"]');}ultimo='';}
@@ -252,8 +270,30 @@
    const n=await db.doc('cenario/npcs').get(),r=await db.doc('cenario/rotas').get();if(n.exists)lay.npcs=JSON.parse(n.data().dados);if(r.exists)lay.rotas=JSON.parse(r.data().dados);
    ed().importLayout(lay,true);ultimo='';aviso('📂 Abri o cenário salvo em '+new Date(m.quando).toLocaleString('pt-BR'));
   }catch(e){aviso('⚠️ Não consegui abrir o cenário salvo; fiquei com o do jogo.');}}
+ /* cópia completa (30/11): cenário + equipe + vida + objetos (som, luz, movimento, .glb, juntados, mouses) + os sons enviados */
+ async function copiaCompleta(){const db=await banco(),X=window.hceExtras?.()||null,sons={};
+  if(db&&X)for(const s of X.sons||[])if(s.db&&s.partes){const p=[];try{for(let k=0;k<s.partes;k++){const d=await db.doc('sonsdados/'+s.id+'-'+k).get();p.push(d.exists?d.data().b64:'');}sons[s.id]=p;}catch{}}
+  return {tipo:'hook_commit_editor',versao:1,quando:new Date().toISOString(),cenario:ed().exportLayout(),equipe:window.hceEquipeDados?.()||null,vida:window.hceVidaDados?.()||null,objetos:X,sonsdados:sons};}
+ async function abrirCopia(){const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
+  inp.onchange=async()=>{const f=inp.files?.[0];if(!f)return;let o;try{o=JSON.parse(await f.text());}catch{aviso('⚠️ Esse arquivo não é um .json válido');return;}await aplicarCopia(o);};
+  inp.click();}
+ async function aplicarCopia(o,semRecarregar){
+   const lay=o?.tipo==='hook_commit_editor'?o.cenario:o;if(!lay?.andares){aviso('⚠️ Esse .json não é uma cópia do editor');return;}
+   const db=await banco();
+   if(o.tipo!=='hook_commit_editor'||!db){ed().importLayout(lay,true);ultimo='';aviso(o.tipo==='hook_commit_editor'?'📂 Cenário aberto. Equipe, vida e objetos só voltam no link do claude.ai.':'📂 Cenário aberto. Clique em 💾 Salvar para guardar.');return;}
+   aviso('📂 Abrindo a cópia completa…');const quando=new Date().toISOString();
+   try{for(const [k,v] of Object.entries(lay.andares||{}))await db.doc('cenario/andar_'+k).set({dados:JSON.stringify(v),quando});
+    await db.doc('cenario/npcs').set({dados:JSON.stringify(lay.npcs||[]),quando});await db.doc('cenario/rotas').set({dados:JSON.stringify(lay.rotas||{}),quando});
+    await db.doc('cenario/meta').set({jogo:lay.jogo,versao:lay.versao,andares:Object.keys(lay.andares||{}),quando});
+    if(o.equipe)await db.doc('equipe/maos').set({dados:JSON.stringify(o.equipe),quando});
+    if(o.vida)await db.doc('vida/ajustes').set({dados:JSON.stringify(o.vida),quando});
+    if(o.objetos)await db.doc('objetos/extras').set({dados:JSON.stringify(o.objetos),quando});
+    for(const [id,p] of Object.entries(o.sonsdados||{}))for(let k=0;k<p.length;k++)await db.doc('sonsdados/'+id+'-'+k).set({b64:p[k]});
+    aviso('✅ Cópia completa aberta. Recarregando…');if(!semRecarregar)setTimeout(()=>location.reload(),900);
+   }catch(e){aviso('⚠️ Não consegui abrir a cópia ('+(e?.code||e?.message||'erro')+')');}}
+ window.hceCopia={copiaCompleta,abrirCopia,aplicarCopia};
  async function baixar(){
-  const txt=JSON.stringify(ed().exportLayout(),null,1),nome='cenario_hook_commit_'+new Date().toISOString().slice(0,10)+'.json';
+  const txt=JSON.stringify(await copiaCompleta()),nome='editor_hook_commit_completo_'+new Date().toISOString().slice(0,10)+'.json';
   try{const dl=window.claude?.use?await claude.use('downloads'):null;if(dl){await dl.save({filename:nome,data:txt});aviso('⬇ Cópia baixada: '+nome);return;}}catch{}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=nome;a.click();aviso('⬇ Cópia baixada: '+nome);
  }

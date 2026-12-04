@@ -31,7 +31,7 @@
   /* seções abrem e fecham e lembram como ficaram */
   const estado=lerLS('hce-secoes',{});
   doca.querySelectorAll('details.hc-editor-card').forEach(d=>{const k=chaveCard(d);if(k in estado)d.open=estado[k];d.addEventListener('toggle',()=>{const s=lerLS('hce-secoes',{});s[chaveCard(d)]=d.open;gravarLS('hce-secoes',s);});});
-  cardPosicao();cardSom();cardLuz();cardMov();cardCargo();window.hceProntos?.card(novoCard);
+  cardPosicao();cardGiro();cardSom();cardLuz();cardMov();cardCargo();window.hceProntos?.card(novoCard);
   melhorarNumeros(doca);new MutationObserver(()=>melhorarNumeros(doca)).observe(doca,{childList:true,subtree:true});
   /* nome em snake_case, como no resto do editor */
   const nm=doca.querySelector('#hc-piece-name');if(nm){nm.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();doca.querySelector('[data-ed="rename"]')?.click();}});
@@ -60,7 +60,9 @@
   d.innerHTML='<summary>🖱️ Mouse da mesa</summary><div class="hc-card-controls hce-cc"><div class="hce-cc-1" id="hce-mouse"></div></div>';pg.append(d);
   let ult='';setInterval(()=>{const s=document.getElementById('hc-npc-select'),nome=s?.value,n=ed()?.npcsLista?.().find(q=>q.name===nome);const box=$('#hce-mouse');if(!box)return;
    const tem=!!n?.mouseMesh,parado=!!extras.mouses?.[nome],sig=nome+tem+parado;if(sig===ult)return;ult=sig;
-   box.innerHTML=!tem?'<div class="hce-sub">'+esc(nome||'Esta pessoa')+' não tem mouse que se mexe na mesa.</div>':`<label class="hce-chk2"><input type="checkbox" id="hce-mouse-on" ${parado?'':'checked'}> O mouse de ${esc(nome)} se mexe enquanto digita</label>`;
+   /* [30/11] o mouse embutido (Helena, Marcos) saiu: o mouse da mesa agora é um objeto do catálogo, com posição livre */
+   const saiu=tem&&(nome==='Helena'||nome==='Marcos');
+   box.innerHTML=tem&&!saiu?`<label class="hce-chk2"><input type="checkbox" id="hce-mouse-on" ${parado?'':'checked'}> O mouse de ${esc(nome)} se mexe enquanto digita</label>`:'<div class="hce-sub">'+(saiu?'O mouse que vinha junto com '+esc(nome)+' saiu. ':'')+'Para pôr um mouse na mesa, arraste um <b>mouse_computador</b> do catálogo (à esquerda) e ajuste em 📐 Posição X · Y · Z e Girar.</div>';
    const c=$('#hce-mouse-on');if(c)c.onchange=()=>{extras.mouses=extras.mouses||{};if(c.checked)delete extras.mouses[nome];else extras.mouses[nome]=true;root().hcMouseParado={...extras.mouses};ult='';};},600);}
  /* [1.4.0] chave de vistas por cargo: Hoje (júnior) · Pleno · Sênior. Muda o que aparece (peças com "Em que cargo aparece")
     e a sala do sênior (só na vista Sênior). Só muda a vista: o cenário salvo guarda tudo. */
@@ -68,23 +70,34 @@
   pil.removeAttribute('title');pil.title='Como o escritório fica em cada cargo do jogador';
   pil.innerHTML='<button type="button" data-v="junior" title="Como o jogador júnior vê: sem a sala do sênior">🪑 Hoje</button><button type="button" data-v="pleno" title="Depois da promoção a pleno (ex.: a mesa em L)">📈 Pleno</button><button type="button" data-v="senior" class="at" title="Depois da promoção a sênior: com a sala do sênior">⭐ Sênior</button>';
   const salaSenior=mostrar=>{const E=ed(),F=E.floors[1],S=root().hcSalaSenior;if(!F?.pieces||!S)return 0;const ids=new Set(S.pecas().map(p=>String(p.id)));let n=0;
-   for(const p of F.pieces){if(!ids.has(String(p.id)))continue;if(mostrar&&p.ocultoSenior){p.ocultoSenior=false;p.deleted=false;E.changed(p);n++;}else if(!mostrar&&!p.deleted&&!p.ocultoCargo){p.ocultoSenior=true;p.deleted=true;E.changed(p);n++;}}return n;};
+   /* [v24] aplica no 2º andar (F), e não no andar que está na tela: E.changed(p) usava o andar atual e, aberto no térreo, quebrava ("reading 'splice'") ou estragava barreiras do térreo */
+   for(const p of F.pieces){if(!ids.has(String(p.id)))continue;if(mostrar&&p.ocultoSenior){p.ocultoSenior=false;p.deleted=false;E.applyPiece(F,p);n++;}else if(!mostrar&&!p.deleted&&!p.ocultoCargo){p.ocultoSenior=true;p.deleted=true;E.applyPiece(F,p);n++;}}if(n)E.refreshGL(1);return n;};
   const NOMES={junior:'🪑 Hoje: como o jogador júnior vê o escritório.',pleno:'📈 Pleno: depois da primeira promoção.',senior:'⭐ Sênior: com a sala do sênior.'};
   const ir=(v,quieto)=>{const E=ed();if(!E)return;const antes=E.cF()?.name;
    const fim=()=>{salaSenior(v==='senior');try{root().hcCargo?.vista(v);}catch{}window.hceVistaCargo=v;pil.querySelectorAll('button').forEach(b=>b.classList.toggle('at',b.dataset.v===v));
     const n=(root().hcCargo?.lista?.()||[]).length;if(!quieto)aviso(NOMES[v]+(n?' ('+n+' peça'+(n>1?'s':'')+' com cargo marcado)':''));};
    if(v==='senior'&&antes!=='superior'){document.querySelector('#hce-andar [data-andar="1"]')?.click();setTimeout(fim,700);}else fim();};
   pil.querySelectorAll('button').forEach(b=>b.onclick=()=>ir(b.dataset.v));
-  const espera=setInterval(()=>{if(root().hcCargo&&ed()?.floors?.[1]?.pieces){clearInterval(espera);ir('senior',true);}},800);}
+  pil.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{try{localStorage.setItem('hce-vista-cargo',b.dataset.v);}catch{}}));
+  /* [v21] abre na última vista usada (antes abria sempre no Sênior e confundia: David, 01/12) */
+  let ultima='senior';try{ultima=localStorage.getItem('hce-vista-cargo')||'senior';}catch{}if(!NOMES[ultima])ultima='senior';
+  const espera=setInterval(()=>{if(root().hcCargo&&ed()?.floors?.[1]?.pieces){clearInterval(espera);ir(ultima,true);}},800);}
  /* [1.4.0] cartão "Em que cargo aparece" (peças por cargo: ex.: a mesa do jogador só júnior, a mesa em L do pleno em diante) */
- function cardCargo(){const d=novoCard('hce-c-cargo','🏷️ Em que cargo aparece',`<div class="hce-cc-1" id="hce-cargo"></div>`);let ult='';
-  setInterval(()=>{const box=$('#hce-cargo');if(!box)return;const p=sel(),C=root().hcCargo;const c=p&&C?C.de(p):'';const sig=(p?chaveP(p):'nada')+'|'+c+'|'+(window.hceVistaCargo||'');if(sig===ult)return;ult=sig;
-   if(!p||!C){box.innerHTML='<div class="hce-sub">Escolha um objeto no escritório.</div>';return;}
-   const OP=[['','Sempre (todos os cargos)'],['junior','Só júnior (some na promoção a pleno)'],['pleno','Do pleno em diante'],['senior','Só sênior']];
-   box.innerHTML=`<select id="hce-cargo-q">${OP.map(([v,t])=>`<option value="${v}" ${v===c?'selected':''}>${t}</option>`).join('')}</select>
-    <p class="hce-sub" style="margin:6px 0 0">Ex.: a mesa do júnior em "Só júnior" e a mesa em L em "Do pleno em diante". Use a chave <b>Hoje · Pleno · Sênior</b> no alto para ver cada cargo.</p>`;
-   $('#hce-cargo-q').onchange=e=>{const v=e.target.value,E=ed();E.pushUndo?.(p);C.definir(p,v);E.changed(p);ult='';
-    aviso(p.deleted?'🏷️ Marcado. Nesta vista ele fica escondido: troque para '+(v==='junior'?'Hoje':v==='pleno'?'Pleno':'Sênior')+' para ver.':'🏷️ '+(OP.find(o=>o[0]===v)?.[1]||'Sempre')+'.');};},500);}
+ function cardCargo(){const d=novoCard('hce-c-cargo','🏷️ Em que cargo aparece',`<div class="hce-cc-1" id="hce-cargo"></div>`);let ult='';const avisados=new Set();
+  /* [v21] vale para a seleção inteira (grupo, várias peças com Shift ou arrastando um quadro) */
+  const todas=()=>{const E=ed();if(!E)return [];const F=E.cF(),s=E.state;let L=[...(s.multi||[])];if(s.sel)L.push(s.sel);try{L=L.flatMap(p=>E.assemblyMembers(p,F));}catch{}return [...new Set(L)].filter(p=>p&&!p.isWall&&!p.isDoor);};
+  const OP=[['','Sempre (todos os cargos)'],['junior','Só júnior (some na promoção a pleno)'],['ate_pleno','Até o pleno (some quando vira sênior)'],['pleno','Do pleno em diante'],['senior','Só sênior']];
+  setInterval(()=>{const box=$('#hce-cargo');if(!box)return;const p=sel(),C=root().hcCargo,L=p&&C?todas():[];const cs=[...new Set(L.map(q=>C.de(q)))],c=cs.length===1?cs[0]:'*';
+   const vista=window.hceVistaCargo||'senior';
+   /* objeto novo colocado na vista Hoje ou Pleno sem cargo marcado: avisa uma vez */
+   if(p&&C&&vista!=='senior'&&!C.de(p)&&(p.catalogId||p.sourceId)&&!avisados.has(p.id)){avisados.add(p.id);aviso('🏷️ Este objeto aparece em todos os cargos. Se ele é só da sala de hoje, escolha "Até o pleno" em 🏷️ Em que cargo aparece.',9000);}
+   const sig=(p?L.map(chaveP).join(','):'nada')+'|'+cs.join(',')+'|'+vista;if(sig===ult)return;ult=sig;
+   if(!p||!C){box.innerHTML='<div class="hce-sub">Escolha um objeto no escritório (ou vários: arraste um quadro ou use Shift).</div>';return;}
+   box.innerHTML=`${L.length>1?`<div class="hce-sub" style="margin:0 0 6px"><b>${L.length} objetos selecionados</b>: a escolha vale para todos.</div>`:''}<select id="hce-cargo-q">${c==='*'?'<option value="*" selected>(cargos diferentes)</option>':''}${OP.map(([v,t])=>`<option value="${v}" ${v===c?'selected':''}>${t}</option>`).join('')}</select>
+    <p class="hce-sub" style="margin:6px 0 0">Ex.: a bagunça da sala de hoje em "Até o pleno", a mesa em L em "Do pleno em diante" e os móveis da sala do sênior em "Só sênior". Use a chave <b>Hoje · Pleno · Sênior</b> no alto para conferir cada cargo.</p>`;
+   $('#hce-cargo-q').onchange=e=>{const v=e.target.value;if(v==='*')return;const E=ed(),Ls=todas();for(const q of Ls){E.pushUndo?.(q);C.definir(q,v);E.changed(q);}ult='';
+    const some=Ls.filter(q=>q.deleted).length,nome=OP.find(o=>o[0]===v)?.[1]||'Sempre';
+    aviso('🏷️ '+(Ls.length>1?Ls.length+' objetos: ':'')+nome+'.'+(some?' Nesta vista '+(some>1?'eles ficam escondidos':'ele fica escondido')+': troque a chave Hoje · Pleno · Sênior para ver.':'')+' Clique em 💾 Salvar.');};},500);}
  const chaveCard=d=>[...d.classList].find(c=>/^hc-|^hce-/.test(c)&&c!=='hc-editor-card')||d.querySelector('summary')?.textContent||'';
  function irPara(pg){pagina=pg;const t=doca.querySelector(`[data-editor-tab="${pg}"]`);t?.click();doca.dataset.hcePg=pg;   /* a página visível é decidida pelo CSS (a camada hcx insistia em voltar para Objeto) */doca.querySelector('.hc-editor-workspace')?.scrollTo(0,0);doca.querySelectorAll('.hce-doca-abas [data-pg]').forEach(b=>b.classList.toggle('at',b.dataset.pg===pg));}
  function trocar(m){modo=m;if(!doca)return;
@@ -97,7 +110,7 @@
  /* ---------- 2. número com setas ▲▼ (segure para repetir); muda e aplica sozinho ---------- */
  const APLICA={'hc-size-x':'[data-ed="size"]','hc-size-y':'[data-ed="size"]','hc-size-z':'[data-ed="size"]','hc-piece-y':'[data-ed="height"]','hc-tilt-x':'[data-ed="tilt"]','hc-tilt-z':'[data-ed="tilt"]',
   'hc-rotation-degrees':'[data-ed="rotation"]','hc-npc-x':'#hc-npc-apply','hc-npc-y':'#hc-npc-apply','hc-npc-z':'#hc-npc-apply','hc-npc-angle':'#hc-npc-apply'};
- const PASSO={'hc-tilt-x':1,'hc-tilt-z':1,'hc-npc-angle':5,'hc-npc-x':.05,'hc-npc-z':.05};
+ const PASSO={'hce-giro-x':1,'hce-giro-y':1,'hce-giro-z':1,'hc-tilt-x':1,'hc-tilt-z':1,'hc-npc-angle':5,'hc-npc-x':.05,'hc-npc-z':.05};
  function aplicar(inp){if(inp.dataset.hceAplica){window['hceAplica_'+inp.dataset.hceAplica]?.(inp);return;}
   const sel=APLICA[inp.id]||(inp.dataset.route&&['x','z','espera','giro'].includes(inp.dataset.route)?'[data-route="apply"]':null);if(!sel)return;
   const b=doca.querySelector(sel)||document.querySelector(sel);if(b&&!b.disabled)b.click();}
@@ -129,6 +142,15 @@
    const b={dx:p.dx,dz:p.dz};E.pushUndo?.(p);if(E.tryMove(p,x-p.cx,z-p.cz)){E.changed(p);if(Math.abs(p.dx-(x-p.cx))>.01||Math.abs(p.dz-(z-p.cz))>.01)aviso('Encostou num limite (parede ou móvel): parou no ponto livre mais perto.');}
    else{E.state.undo.pop();aviso('Sem espaço ali (parede ou outro móvel). Ligue "Deixar encostar na parede" em Cenário e câmera, se precisar.');}};
   window.hceAplica_y=()=>{const v=$('#hce-pos-y').value,f=doca.querySelector('#hc-piece-y');if(!f)return;f.value=v;doca.querySelector('[data-ed="height"]')?.click();};}
+ /* 30/11: giro nos três eixos. Y = giro no chão (o de sempre); X e Z = inclinação (a do "Ajustes avançados") */
+ function cardGiro(){novoCard('hce-c-giro','🔄 Giro X · Y · Z',
+  `<label>X (°) <span class="hce-sub">frente/trás</span><input type="number" id="hce-giro-x" step="1" min="-180" max="180" data-hce-aplica="giroxz"></label>
+   <label>Y (°) <span class="hce-sub">no chão</span><input type="number" id="hce-giro-y" step="1" min="-360" max="360" data-hce-aplica="giroy"></label>
+   <label>Z (°) <span class="hce-sub">para os lados</span><input type="number" id="hce-giro-z" step="1" min="-180" max="180" data-hce-aplica="giroxz"></label>
+   <p class="hce-sub" style="grid-column:1/-1;margin:0">Digite ou use − e +. Ctrl+Z desfaz. Inclinar respeita paredes.</p>`,'.hce-c-pos');
+  window.hceAplica_giroy=()=>{const E=ed(),p=sel();if(!p||!E)return;const v=Math.round(+String($('#hce-giro-y').value).replace(',','.'));if(!isFinite(v))return;E.setRotationDegrees(((v%360)+360)%360);};
+  window.hceAplica_giroxz=()=>{const E=ed(),p=sel();if(!p||!E)return;if(p.isWall||p.isDoor){aviso('Paredes e portas não inclinam');return;}
+   const x=document.querySelector('#hc-tilt-x'),z=document.querySelector('#hc-tilt-z');if(!x||!z)return;x.value=+String($('#hce-giro-x').value).replace(',','.')||0;z.value=+String($('#hce-giro-z').value).replace(',','.')||0;E.tiltSel();};}
  const SONS=[['','— sem som —'],['impressora','🖨️ Impressora imprimindo'],['xerox','🖨️ Xerox'],['fax','📠 Fax'],['clique2','🥫 Máquina (clique da lata)'],['bebedouro','💧 Bebedouro / água'],['torneira','🚰 Torneira'],['cafeteira','☕ Cafeteira'],['gole','☕ Gole'],['porta','🚪 Porta / gaveta'],['cadeira','🪑 Cadeira'],['celular','📱 Celular']];
  function cardSom(){novoCard('hce-c-som','🔊 Som do objeto',`<div class="hce-cc-1" id="hce-som"></div>`);}
  function cardLuz(){novoCard('hce-c-luz','💡 Luz do objeto',`<div class="hce-cc-1" id="hce-luz"></div>`);}
@@ -149,9 +171,9 @@
    <label>Ouve-se até (m)<input type="number" id="hce-som-dist" min="1" max="30" step="1" value="${s.dist??6}" data-hce-aplica="somdist"></label>`:''}
    <button type="button" class="hce-up" id="hce-som-up">⬆️ Usar meu som (mp3 ou wav)</button><input type="file" id="hce-som-arq" accept="audio/*,.mp3,.wav,.ogg,.m4a" hidden>`;
   luz.innerHTML=`${window.hceLuz?.resumo(p)||''}<button type="button" class="hce-up hce-lz-abrir" id="hce-luz-est">💡 Abrir o estúdio de luz</button>`;
-  const TIPOS=[['','Parado (sem movimento)'],['mouse','🖱️ Mouse (vai e volta)'],['balanca','〰️ Balançar'],['gira','🔄 Girar devagar'],['pisca','✨ Piscar (tela, luz)'],['sobe','↕️ Subir e descer']];
+  const TIPOS=[['','Parado (sem movimento)'],['andar','🐭 Andar pela sala (bichinho)'],['mouse','🖱️ Mouse (vai e volta)'],['balanca','〰️ Balançar'],['gira','🔄 Girar devagar'],['pisca','✨ Piscar (tela, luz)'],['sobe','↕️ Subir e descer']];
   mov.innerHTML=`<select id="hce-mov-t">${TIPOS.map(([v,t])=>`<option value="${v}" ${(m.tipo||'')===v?'selected':''}>${t}</option>`).join('')}</select>
-   ${m.tipo?`<label>Velocidade <b>${m.vel??1}×</b><input type="range" id="hce-mov-vel" min="0.25" max="3" step="0.25" value="${m.vel??1}"></label><label>Tamanho do movimento (cm)<input type="number" id="hce-mov-amp" min="0.5" max="50" step="0.5" value="${m.amp??3}" data-hce-aplica="movamp"></label>`:''}
+   ${m.tipo?`<label>Velocidade <b>${m.vel??1}×</b><input type="range" id="hce-mov-vel" min="0.25" max="3" step="0.25" value="${m.vel??1}"></label>`+(m.tipo==='andar'?`<label>Até onde ele passeia (raio em cm)<input type="number" id="hce-mov-amp" min="5" max="400" step="5" value="${m.amp??80}" data-hce-aplica="movamp"></label><button type="button" class="hce-up" id="hce-mov-frente">↻ Virar o focinho 90° <small>(se ele andar de lado ou de ré)</small></button><p class="hce-sub" style="margin:0">Ele passeia em volta de onde foi colocado e atravessa o que estiver no caminho: deixe um pedaço livre do chão. Selecionado, ele para no lugar para você mexer.</p>`:`<label>Tamanho do movimento (cm)<input type="number" id="hce-mov-amp" min="0.5" max="50" step="0.5" value="${m.amp??3}" data-hce-aplica="movamp"></label>`):''}
    <p class="hce-sub" style="margin:0">Os mouses da Helena e do Marcos: escolha "Parado" para tirar o movimento, ou "Mouse" para pôr.</p>`;
   melhorarNumeros(doca);ligarExtras();}
  function ligarExtras(){
@@ -165,6 +187,7 @@
   $('#hce-luz-est').onclick=()=>window.hceLuz?.abrir(sel());
   $('#hce-mov-t').onchange=e=>{if(!e.target.value)mudaExt('mov',{tipo:'',parado:true});else mudaExt('mov',{tipo:e.target.value,parado:false});};
   const vl=$('#hce-mov-vel');if(vl)vl.onchange=()=>mudaExt('mov',{vel:+vl.value});
+  const fr=$('#hce-mov-frente');if(fr)fr.onclick=()=>{mudaExt('mov',{frente:((ext(sel()).mov?.frente||0)+90)%360});aviso('🐭 Focinho virado: '+(ext(sel()).mov?.frente||0)+'°. Clique fora dele para ver andar.');};
   window.hceAplica_movamp=i=>mudaExt('mov',{amp:+i.value});}
  async function enviarSom(e){const f=e.target.files?.[0];e.target.value='';if(!f)return;
   if(f.size>40*1024*1024){aviso('⚠️ Arquivo grande demais (máximo 40 MB)');return;}
@@ -190,7 +213,8 @@
 
  /* ---------- 5. a cada quadro: campos X/Y/Z e extras do objeto escolhido ---------- */
  function quadro(){try{const p=sel();
-   if(p){const f=(id,v)=>{const i=$(id);if(i&&document.activeElement!==i&&!i.closest('.hce-num:active'))i.value=(+v).toFixed(2);};f('#hce-pos-x',p.cx+p.dx);f('#hce-pos-z',p.cz+p.dz);f('#hce-pos-y',p.y0+(p.dy||0));}
+   if(p){const f=(id,v)=>{const i=$(id);if(i&&document.activeElement!==i&&!i.closest('.hce-num:active'))i.value=(+v).toFixed(2);};f('#hce-pos-x',p.cx+p.dx);f('#hce-pos-z',p.cz+p.dz);f('#hce-pos-y',p.y0+(p.dy||0));
+    const g=(id,v)=>{const i=$(id);if(i&&document.activeElement!==i&&!i.closest('.hce-num:active'))i.value=String(Math.round(v));};let gy=((p.rot||0)*90)%360;if(gy>180)gy-=360;g('#hce-giro-x',p.tiltX||0);g('#hce-giro-y',gy);g('#hce-giro-z',p.tiltZ||0);}
    pintarExtras();pintarLuzes();
   }catch(e){}requestAnimationFrame(quadro);}
 
@@ -199,8 +223,12 @@
  async function salvar(){const db=await banco();if(!db)return;try{await db.doc('objetos/extras').set({dados:JSON.stringify(extras),quando:new Date().toISOString()});}catch(e){aviso('⚠️ Som, luz e movimento não foram salvos ('+(e?.code||'erro')+')');}}
  async function carregar(){const db=await banco();if(!db||carregou)return;carregou=true;try{const s=await db.doc('objetos/extras').get();if(s.exists){const d=JSON.parse(s.data().dados||'{}');extras={...d,pecas:d.pecas||{},sons:d.sons||[],glb:d.glb||[],mouses:d.mouses||{},somAj:d.somAj||{},somVar:d.somVar||[]};root().hcMouseParado={...extras.mouses};}}catch{}}
  window.hceExtras=()=>extras;window.hceSalvarExtras=salvar;
+ /* [v22] objetos que andam: o motor lê globalThis.__hcAndantes (chave '<andar>|<id>', igual a extras.pecas) */
+ setInterval(()=>{const A={};for(const [k,e] of Object.entries(extras.pecas||{}))if(e?.mov?.tipo==='andar'&&!e.mov.parado)A[k]={raio:(e.mov.amp??80)/100,vel:e.mov.vel??1,frente:e.mov.frente||0};globalThis.__hcAndantes=A;},400);
 
- /* ---------- 8. 📁 Abrir pasta de .glb: cada modelo vira um objeto do catálogo (categoria "📁 Importados") ---------- */
+ /* [03/12] o banco de arquivos do editor on-line não aceita .glb: guardamos o .glb em base64 num arquivo de texto */
+ window.hceGlbTexto=(buf,nome)=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return new File([btoa(s)],String(nome).replace(/\.glb$/i,'')+'.glb.txt',{type:'text/plain'});};
+/* ---------- 8. 📁 Abrir pasta de .glb: cada modelo vira um objeto do catálogo (categoria "📁 Importados") ---------- */
  async function lerGlb(buf,nome){const dv=new DataView(buf);if(dv.getUint32(0,true)!==0x46546C67)throw new Error('não é .glb');
   let off=12,json=null,bin=null;while(off<buf.byteLength){const len=dv.getUint32(off,true),tipo=dv.getUint32(off+4,true),ini=off+8;
    if(tipo===0x4E4F534A)json=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,ini,len)));else if(tipo===0x004E4942)bin=buf.slice(ini,ini+len);off=ini+len;}
@@ -210,36 +238,68 @@
    if((!st||st===n*T.BYTES_PER_ELEMENT)&&o%T.BYTES_PER_ELEMENT===0){const src=new T(bin,o,a.count*n);for(let k=0;k<out.length;k++)out[k]=src[k];}
    else{const d=new DataView(bin),passo=st||n*T.BYTES_PER_ELEMENT;for(let k=0;k<a.count;k++)for(let c=0;c<n;c++){const p=o+k*passo+c*T.BYTES_PER_ELEMENT;out[k*n+c]=T===Float32Array?d.getFloat32(p,true):T===Uint16Array?d.getUint16(p,true):T===Uint32Array?d.getUint32(p,true):T===Int16Array?d.getInt16(p,true):T===Int8Array?d.getInt8(p):d.getUint8(p);}}
    if(a.normalized&&T!==Float32Array){const m=T===Uint8Array?255:T===Uint16Array?65535:T===Int16Array?32767:127;for(let k=0;k<out.length;k++)out[k]/=m;}return out;};
-  /* cor de cada material: baseColorFactor × média da textura (se houver) */
-  const media=async ti=>{try{const im=json.images[json.textures[ti].source],bv=json.bufferViews[im.bufferView];const blob=new Blob([new Uint8Array(bin,bv.byteOffset||0,bv.byteLength)],{type:im.mimeType||'image/png'});
-   const bmp=await createImageBitmap(blob);const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');g.drawImage(bmp,0,0,16,16);const px=g.getImageData(0,0,16,16).data;let r=0,gg=0,b=0;for(let k=0;k<px.length;k+=4){r+=px[k];gg+=px[k+1];b+=px[k+2];}const n=px.length/4;return [r/n/255,gg/n/255,b/n/255];}catch{return [1,1,1];}};
-  const cores=[];for(const m of json.materials||[]){const pb=m.pbrMetallicRoughness||{},f=pb.baseColorFactor||[1,1,1,1];let c=[f[0],f[1],f[2]];if(pb.baseColorTexture){const t=await media(pb.baseColorTexture.index);c=c.map((x,i)=>x*t[i]);}cores.push(c.map(x=>Math.pow(Math.min(1,Math.max(0,x)),1/2.2)));}
+  /* [v20] textura de verdade: a cor de cada vértice vem da imagem (TEXCOORD_0), e não mais da média.
+     Modelos de IA (Tripo etc.) têm a porta, o puxador e o veio só pintados na textura (David, 01/12). */
+  const lin=x=>Math.pow(Math.min(1,Math.max(0,x)),1/2.2);
+  const imagem=async ti=>{try{const im=json.images[json.textures[ti].source],bv=json.bufferViews[im.bufferView];const blob=new Blob([new Uint8Array(bin,bv.byteOffset||0,bv.byteLength)],{type:im.mimeType||'image/png'});
+   const bmp=await createImageBitmap(blob);const S=256,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(bmp,0,0,S,S);return {S,px:g.getImageData(0,0,S,S).data};}catch{return null;}};
+  /* amostra com filtro bilinear e repetição (glTF: u,v com origem no canto de cima) */
+  const amostra=(T,u,v)=>{const S=T.S,x=((u%1)+1)%1*S-.5,y=((v%1)+1)%1*S-.5,x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0,o=[0,0,0];
+   for(const[dx,dy,w]of[[0,0,(1-fx)*(1-fy)],[1,0,fx*(1-fy)],[0,1,(1-fx)*fy],[1,1,fx*fy]]){const xx=((x0+dx)%S+S)%S,yy=((y0+dy)%S+S)%S,k=(yy*S+xx)*4;o[0]+=T.px[k]*w;o[1]+=T.px[k+1]*w;o[2]+=T.px[k+2]*w;}return [o[0]/255,o[1]/255,o[2]/255];};
+  const mats=[];for(const m of json.materials||[]){const pb=m.pbrMetallicRoughness||{},f=pb.baseColorFactor||[1,1,1,1];
+   mats.push({f:[lin(f[0]),lin(f[1]),lin(f[2])],T:pb.baseColorTexture?await imagem(pb.baseColorTexture.index):null});}
   const mul=(a,b)=>{const o=new Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s;}return o;};
   const trs=n=>{if(n.matrix)return n.matrix;const [x,y,z,w]=n.rotation||[0,0,0,1],[sx,sy,sz]=n.scale||[1,1,1],[tx,ty,tz]=n.translation||[0,0,0];
    return [(1-2*(y*y+z*z))*sx,2*(x*y+z*w)*sx,2*(x*z-y*w)*sx,0,2*(x*y-z*w)*sy,(1-2*(x*x+z*z))*sy,2*(y*z+x*w)*sy,0,2*(x*z+y*w)*sz,2*(y*z-x*w)*sz,(1-2*(x*x+y*y))*sz,0,tx,ty,tz,1];};
-  const tris=[];const visita=(ni,pai)=>{const n=json.nodes[ni],M=mul(pai,trs(n));
-   if(n.mesh!=null)for(const pr of json.meshes[n.mesh].primitives){if(pr.mode!=null&&pr.mode!==4)continue;const P=acc(pr.attributes.POSITION),I=pr.indices!=null?acc(pr.indices):null,cor=cores[pr.material]||[.8,.8,.8];
+  /* sombreado assado na cor (o motor não calcula luz por face): topo claro, frente média, lados e fundo mais escuros */
+  const LZ=(()=>{const v=[.35,1,.55],n=Math.hypot(...v);return v.map(x=>x/n);})();
+  const assado=/Hook & Commit/.test(json.asset?.generator||'');   /* peça juntada: a sombra já vem na cor */
+  const sombra=(a,b,c)=>{if(assado)return 1;const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],l=Math.hypot(...n)||1;
+   const d=(n[0]*LZ[0]+n[1]*LZ[1]+n[2]*LZ[2])/l;return .66+.34*Math.max(0,d)+.06*Math.min(0,d);};
+  const tris=[],pares=[];let anim=null;const visita=(ni,pai)=>{const n=json.nodes[ni],M=mul(pai,trs(n));
+   if(n.mesh!=null)for(const pr of json.meshes[n.mesh].primitives){if(pr.mode!=null&&pr.mode!==4)continue;const P=acc(pr.attributes.POSITION),I=pr.indices!=null?acc(pr.indices):null,mt=mats[pr.material]||{f:[.8,.8,.8],T:null};
+    const UV=mt.T&&pr.attributes.TEXCOORD_0!=null?acc(pr.attributes.TEXCOORD_0):null;
+    const CO=pr.attributes.COLOR_0!=null?acc(pr.attributes.COLOR_0):null,nc=CO?json.accessors[pr.attributes.COLOR_0].type==='VEC4'?4:3:0;
     const V=k=>{const x=P[k*3],y=P[k*3+1],z=P[k*3+2];return [M[0]*x+M[4]*y+M[8]*z+M[12],M[1]*x+M[5]*y+M[9]*z+M[13],M[2]*x+M[6]*y+M[10]*z+M[14]];};
-    const cnt=I?I.length:P.length/3;for(let k=0;k+2<cnt;k+=3)for(const q of [0,1,2])tris.push(...V(I?I[k+q]:k+q),...cor);}
+    const cor=(uv,s)=>{const c=UV?amostra(mt.T,uv[0],uv[1]):(mt.T?[.8,.8,.8]:[1,1,1]);return [c[0]*mt.f[0]*s,c[1]*mt.f[1]*s,c[2]*mt.f[2]*s];};
+    const corV=(i,s)=>[0,1,2].map(j=>lin(CO[i*nc+j])*mt.f[j]*s);
+    /* [v23] quadros de animação (extras.hcQuadros): cada canto guarda de qual(is) vértice(s) veio, para mexer junto */
+    const hq=json.meshes[n.mesh].extras?.hcQuadros;if(hq&&!anim)anim={...hq,M,ini:tris.length/6};const usa=!!hq&&anim?.M===M;
+    const emite=(a,b,c,ua,ub,uc,s,pa,pb,pc)=>{tris.push(...a,...cor(ua,s),...b,...cor(ub,s),...c,...cor(uc,s));if(usa)pares.push(...pa,...pb,...pc);};
+    const meio=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2],meio2=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
+    const cnt=I?I.length:P.length/3;for(let k=0;k+2<cnt;k+=3){const ia=I?I[k]:k,ib=I?I[k+1]:k+1,ic=I?I[k+2]:k+2,a=V(ia),b=V(ib),c=V(ic),s=sombra(a,b,c);
+     if(CO&&!UV){tris.push(...a,...corV(ia,s),...b,...corV(ib,s),...c,...corV(ic,s));continue;}
+     const qa=[ia,ia],qb=[ib,ib],qc=[ic,ic];
+     if(!UV){emite(a,b,c,null,null,null,s,qa,qb,qc);continue;}
+     const ua=[UV[ia*2],UV[ia*2+1]],ub=[UV[ib*2],UV[ib*2+1]],uc=[UV[ic*2],UV[ic*2+1]];
+     /* triângulo grande na textura: divide em 4 para o desenho (porta, friso) não sumir */
+     const px=Math.max(Math.hypot(ub[0]-ua[0],ub[1]-ua[1]),Math.hypot(uc[0]-ub[0],uc[1]-ub[1]),Math.hypot(ua[0]-uc[0],ua[1]-uc[1]))*mt.T.S;
+     if(px>4&&px<200){const ab=meio(a,b),bc=meio(b,c),ca=meio(c,a),uab=meio2(ua,ub),ubc=meio2(ub,uc),uca=meio2(uc,ua);
+      const qab=[ia,ib],qbc=[ib,ic],qca=[ic,ia];
+      emite(a,ab,ca,ua,uab,uca,s,qa,qab,qca);emite(ab,b,bc,uab,ub,ubc,s,qab,qb,qbc);emite(ca,bc,c,uca,ubc,uc,s,qca,qbc,qc);emite(ab,bc,ca,uab,ubc,uca,s,qab,qbc,qca);}
+     else emite(a,b,c,ua,ub,uc,s,qa,qb,qc);}}
    for(const c of n.children||[])visita(c,M);};
   const I4=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];for(const r of (json.scenes?.[json.scene||0]?.nodes)||json.nodes.map((_,i)=>i))visita(r,I4);
   if(!tris.length)throw new Error('sem malha');
   let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9;for(let k=0;k<tris.length;k+=6){x0=Math.min(x0,tris[k]);x1=Math.max(x1,tris[k]);y0=Math.min(y0,tris[k+1]);y1=Math.max(y1,tris[k+1]);z0=Math.min(z0,tris[k+2]);z1=Math.max(z1,tris[k+2]);}
   let esc=1;const maior=Math.max(x1-x0,y1-y0,z1-z0);if(maior>50)esc=.01;else if(maior<.005)esc=100;   /* modelos em centímetros ou minúsculos */
   const cx=(x0+x1)/2,cz=(z0+z1)/2,base=new Float32Array(tris.length);for(let k=0;k<tris.length;k+=6){base[k]=(tris[k]-cx)*esc;base[k+1]=(tris[k+1]-y0)*esc;base[k+2]=(tris[k+2]-cz)*esc;base[k+3]=tris[k+3];base[k+4]=tris[k+4];base[k+5]=tris[k+5];}
-  const nm=nome.replace(/\.glb$/i,'');return {id:'glb-'+nm.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_').toLowerCase(),name:nm,sourceName:nm,pack:'Pasta .glb',category:'📁 Importados',size:[(x1-x0)*esc,(y1-y0)*esc,(z1-z0)*esc],base};}
+  let quadros=null;if(anim&&pares.length===tris.length/3&&anim.ini===0){const bv=json.bufferViews[anim.bufferView];quadros={n:anim.n,fps:anim.fps||12,verts:anim.verts,F:new Float32Array(bin.slice((bv.byteOffset||0),(bv.byteOffset||0)+bv.byteLength)),pares:new Uint32Array(pares),M:anim.M,cx,y0,cz,esc,uso:anim.uso||'parado'};}
+  const nm=nome.replace(/\.glb$/i,'');return {quadros,id:'glb-'+nm.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_').toLowerCase(),name:nm,sourceName:nm,pack:'Pasta .glb',category:'📁 Importados',size:[(x1-x0)*esc,(y1-y0)*esc,(z1-z0)*esc],base};}
  function entrarNoCatalogo(it){const E=ed();if(!E?.catalog)return false;const i=E.catalog.findIndex(c=>c.id===it.id);if(i>=0)E.catalog[i]=it;else E.catalog.push(it);return true;}
+ /* [v25] a categoria vem do nome da pasta onde o .glb está (ex.: "Cadeiras/cadeira_azul.glb" → "📁 Cadeiras") */
+ function catPasta(f){const r=String(f.webkitRelativePath||'').split('/').filter(Boolean);if(r.length<2)return null;const n=r[r.length-2].replace(/[_-]+/g,' ').trim();return n?'📁 '+n.charAt(0).toUpperCase()+n.slice(1):null;}
  async function abrirGlbs(files){const lista=[...files].filter(f=>/\.glb$/i.test(f.name));if(!lista.length){aviso('Nenhum arquivo .glb nessa pasta');return;}
   let assets=null;try{assets=window.claude?.use?await claude.use('assets'):null;}catch{}
-  let ok=0;const falhas=[];for(const f of lista){try{aviso('📁 Lendo '+f.name+' ('+(ok+1)+' de '+lista.length+')…');const it=await lerGlb(await f.arrayBuffer(),f.name);entrarNoCatalogo(it);ok++;
-    if(assets&&f.size<20*1024*1024){try{const r=await assets.upload(f);extras.glb=(extras.glb||[]).filter(g=>g.id!==it.id);extras.glb.push({id:it.id,nome:f.name,url:r.url});}catch{}}}
+  let ok=0;const falhas=[],cats=new Set();for(const f of lista){try{aviso('📁 Lendo '+f.name+' ('+(ok+1)+' de '+lista.length+')…');const it=await lerGlb(await f.arrayBuffer(),f.name);const cat=catPasta(f);if(cat)it.category=cat;cats.add(it.category);entrarNoCatalogo(it);ok++;
+    if(assets&&f.size<14*1024*1024){try{const r=await assets.upload(window.hceGlbTexto(await f.arrayBuffer(),f.name));extras.glb=(extras.glb||[]).filter(g=>g.id!==it.id);extras.glb.push({id:it.id,nome:f.name,url:r.url,cat:it.category,b64:true});}catch(e){aviso('⚠️ Não consegui guardar '+f.name+' no editor on-line: ele some ao reabrir. Avise o Claude.');}}}   /* [03/12] o banco não aceita .glb: vai como texto (base64) */
    catch(e){falhas.push(f.name+' ('+(e.message||'erro')+')');}}
-  window.hceRecatalogo?.('📁 Importados');
-  aviso('📁 '+ok+' modelo(s) no catálogo, em "📁 Importados".'+(falhas.length?' Não abriram: '+falhas.join(', '):'')+(assets?' Clique em 💾 Salvar para guardar.':' (Fora do claude.ai eles somem ao fechar.)'));}
+  const c1=cats.size===1?[...cats][0]:null;window.hceRecatalogo?.(c1||'Todos');
+  aviso('📁 '+ok+' modelo(s) no catálogo, em '+[...cats].map(c=>'"'+c+'"').join(', ')+'.'+(falhas.length?' Não abriram: '+falhas.join(', '):'')+(assets?' Clique em 💾 Salvar para guardar.':' (Fora do claude.ai eles somem ao fechar.)'));}
  window.hceLerGlb=lerGlb;
  /* antes de abrir o cenário salvo, os .glb importados voltam para o catálogo (senão os objetos deles se perderiam) */
  window.hceCarregarGlb=async()=>{const db=await banco();if(!db)return;try{const s=await db.doc('objetos/extras').get();if(!s.exists)return;const d=JSON.parse(s.data().dados||'{}');
-   for(const g of d.glb||[]){try{const r=await fetch(g.url);entrarNoCatalogo(await lerGlb(await r.arrayBuffer(),g.nome));}catch{}}}catch{}};
+   for(const g of d.glb||[]){try{const r=await fetch(g.url);let ab=await r.arrayBuffer();if(g.b64)ab=Uint8Array.from(atob(new TextDecoder().decode(ab)),c=>c.charCodeAt(0)).buffer;const it=await lerGlb(ab,g.nome);if(g.cat)it.category=g.cat;entrarNoCatalogo(it);}catch{}}}catch{}};
  function botaoGlb(){const b=[...document.querySelectorAll('.hce-esq .hce-bt.ouro')].find(x=>/glb/i.test(x.textContent));if(!b)return;b.disabled=false;b.title='Escolha uma pasta: todos os .glb dela entram no catálogo';
   const inp=document.createElement('input');inp.type='file';inp.multiple=true;inp.accept='.glb';inp.setAttribute('webkitdirectory','');inp.hidden=true;document.body.append(inp);
   b.onclick=()=>inp.click();inp.onchange=()=>{abrirGlbs(inp.files);inp.value='';};}
@@ -247,10 +307,10 @@
  /* ---------- 7. escolher QUALQUER objeto (mão do NPC, aba Vida): miniaturas, busca e ⭐ atalhos ---------- */
  let favs=lerLS('hce-favs',[]);
  window.hceFavoritos=()=>favs;
- window.hceEscolherObjeto=(fn)=>{const E=ed(),ap=o=>(window.hceApelidoCatalogo?.(o.id)||o.name||'').replace(/_/g,' ');
+ window.hceEscolherObjeto=(fn,inicio)=>{const E=ed(),ap=o=>(window.hceApelidoCatalogo?.(o.id)||o.name||'').replace(/_/g,' ');
   const todos=(E.catalog||[]).filter(o=>!o.hiddenCatalog||Array.isArray(o.size)).sort((a,b)=>Math.max(...(a.size||[9]))-Math.max(...(b.size||[9])));
   const m=document.createElement('div');m.className='hce hce-modal';m.innerHTML=`<div class="hce-modal-box"><div class="hce-modal-topo"><b>✋ Escolha o objeto</b><input class="hce-busca" placeholder="🔎 Procurar (lata, papel, copo…)" id="hce-mo-b"><div class="hce-pil" id="hce-mo-f"><button data-f="peq" class="at">🧩 Pequenos</button><button data-f="fav">⭐ Atalhos</button><button data-f="todos">Todos</button></div><button class="hce-bt cinza" data-x>✕</button></div><div class="hce-modal-grade" id="hce-mo-g"></div><div class="hce-sub">Clique para escolher · ⭐ guarda como atalho</div></div>`;
-  document.body.append(m);let filtro='peq',t='';const g=m.querySelector('#hce-mo-g');
+  document.body.append(m);let filtro=inicio||'peq',t='';if(inicio)m.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('at',x.dataset.f===inicio));const g=m.querySelector('#hce-mo-g');
   const pinta=()=>{const l=todos.filter(o=>(filtro==='todos'||(filtro==='fav'?favs.includes(o.id):Math.max(...(o.size||[9]))<.6))&&(!t||(ap(o)+' '+o.name).toLowerCase().includes(t))).slice(0,120);
    g.replaceChildren(...l.map(o=>{const b=document.createElement('div');b.className='hce-it';b.title=ap(o)+(o.size?' · '+o.size.map(n=>(+n).toFixed(2)).join(' × ')+' m':'');
     if(E.thumb){const c=document.createElement('canvas');try{E.thumb(c,o);}catch{}b.append(c);}const n=document.createElement('span');n.textContent=ap(o);b.append(n);
