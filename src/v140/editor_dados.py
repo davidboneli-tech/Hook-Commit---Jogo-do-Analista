@@ -110,4 +110,30 @@ def aplicar(h, pasta):
     h = h[:i] + '<script type="application/json" id="hc-editor140-dados">' + dados + '</script>' + h[i:]
     k = h.rfind('</body>')
     h = h[:k] + bloco.split('\n', 1)[1] + h[k:]
+    # 2.7 .glb importados no editor (cozinha, estante vermelha, rato): o jogo lê com o mesmo lerGlb do editor
+    glb = _ler(pasta, 'glb.json', {}) or {}
+    if glb:
+        h = _glb(h, glb, os.path.join(aqui, '..', 'editor_separado', 'editor_painel.js'))
     return h
+
+
+ANCORA_CATALOGO = ("for(const item of CATALOG){if(item.textureRanges)for(const r of item.textureRanges){r.uvData=await unpack(r.uv,Float32Array);delete r.uv;}"
+                   "item.base=await unpack(item.mesh,Float32Array);delete item.mesh;if(item.alphaMesh){item.alpha=await unpack(item.alphaMesh,Uint8Array);delete item.alphaMesh;}}")
+
+
+def _glb(h, glb, painel):
+    """Os .glb vão num <script type=application/json> no <head> e viram itens do CATALOG antes de o cenário ser montado."""
+    src = open(painel, encoding='utf-8').read()
+    i = src.index('async function lerGlb(buf,nome){')
+    j = src.index('function entrarNoCatalogo(', i)
+    ler = src[i:j].rstrip().replace('async function lerGlb(', 'async function hcLerGlb(', 1)
+    assert 'hcLerGlb' not in h
+    codigo = ('\n/* [1.4.0] 2.7 .glb importados no editor de cenário: mesmo leitor do editor (editor_painel.js) */\n' + ler + '\n'
+              "{let G={};try{G=JSON.parse(document.getElementById('hc-glb140')?.textContent||'{}');}catch(e){}\n"
+              " for(const [id,g] of Object.entries(G)){try{const u=Uint8Array.from(atob(g.b64),c=>c.charCodeAt(0));const it=await hcLerGlb(u.buffer,g.nome);"
+              "it.id=id;if(g.cat)it.category=g.cat;it.hiddenCatalog=false;const k=CATALOG.findIndex(c=>c.id===id);if(k>=0)CATALOG[k]=it;else CATALOG.push(it);HC_CATALOG_BY_ID.set(id,it);}"
+              "catch(e){console.warn('.glb do editor',id,e);}}}\n")
+    h = _troca(h, ANCORA_CATALOGO, ANCORA_CATALOGO + codigo, 'catálogo .glb')
+    dados = json.dumps(glb, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+    i = h.index('<head>') + len('<head>')
+    return h[:i] + '<script type="application/json" id="hc-glb140">' + dados + '</script>' + h[i:]

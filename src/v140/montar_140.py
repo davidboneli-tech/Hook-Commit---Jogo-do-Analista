@@ -65,7 +65,9 @@ if os.path.isdir(anim):
 
 # 3. parte B: dados do editor
 if dados_editor:
-    import editor_dados
+    import editor_dados, glb_140
+    if not os.path.exists(os.path.join(dados_editor, 'glb.json')):
+        glb_140.montar(dados_editor)   # 2.7: .glb importados no editor (copa, estante vermelha, rato)
     h = editor_dados.aplicar(h, dados_editor); print('dados do editor')
 
 open(dst, 'w', encoding='utf-8', newline='').write(h)

@@ -255,5 +255,5 @@ Fonte do código: `11_codigo_fonte/editor_separado/editor_juntar.js`, já inclu�
 - **Limpeza do catálogo** (pedido do David; revisão por imagem dos 507 objetos visíveis):
   - 12 duplicatas foram escondidas (`ocultos`): tampas de copo c/d, prato octogonal b, papéis 21/23/24/26/27/28, papel higiênico e pilha da série asset (iguais aos da série intake) e acessorio_retro_55 (= lixeira_31). As peças que já estão no escritório continuam lá.
   - 44 objetos com nome vago ou número ganharam nome descritivo (papéis, pastas, livros, canecas, sofás verdes, bebedouro_13 etc.). A lista fica em `11_codigo_fonte/editor_separado/limpeza_catalogo_0312.json`, e o `nomes_snake.py` aplica essa lista ao gerar a tabela.
-- **Ainda falta:** o jogo mostrar os .glb importados (item 2.7 da lista da 1.4.0).
+- ~~Ainda falta: o jogo mostrar os .glb importados.~~ **✅ 04/12:** feito para a 1.4.0. Os scripts são `v140/glb_140.py` e a parte `_glb` do `editor_dados.py`; os detalhes estão no item 2.7 da lista da 1.4.0. O jogo lê os .glb com o mesmo `lerGlb` do editor, então a textura e o andar do rato funcionam. Isso resolve o D4 (.glb) e o H6 para os arquivos que estão em `objetos_para_incluir`.
 
