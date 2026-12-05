@@ -6,7 +6,7 @@ pasta = sys.argv[1]
 aqui = os.path.dirname(os.path.abspath(__file__))
 ler = lambda n: open(os.path.join(aqui, n), encoding='utf-8').read()
 js = ler('editor_ui.js')
-for n in ['editor_equipe.js', 'editor_vida.js', 'editor_som.js', 'editor_luz.js', 'editor_prontos.js', 'editor_painel.js', 'editor_claude.js']:
+for n in ['editor_equipe.js', 'editor_vida.js', 'editor_som.js', 'editor_luz.js', 'editor_prontos.js', 'editor_painel.js', 'editor_juntar.js', 'editor_claude.js']:
     js += chr(10) + ler(n)
 js = 'window.__hceNomes=' + ler('nomes_snake_tabela.json').replace('</', '<\\/') + ';' + chr(10) + js
 css = ler('editor_ui.css')

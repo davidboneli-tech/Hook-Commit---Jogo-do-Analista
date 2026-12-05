@@ -26,12 +26,12 @@
   /* a camada "hcx" do editor antigo espalhava ferramentas pela tela (barra de cima, coluna da esquerda, rodapé):
      tudo volta para dentro do painel — câmera, encaixes, arquivos, recuperar, atalhos e ajuda em "Cenário e câmera";
      "Encontrar no cenário" no topo de "Objeto". Nada é apagado: os mesmos botões, com os mesmos eventos. */
-  recolher();setInterval(recolher,1000);
+  recolher();setInterval(()=>{recolher();limparObjeto();limparCenario();limparEquipe();},1000);
   abas.onclick=e=>{const b=e.target.closest('[data-pg]');if(b)irPara(b.dataset.pg);};
   /* seções abrem e fecham e lembram como ficaram */
   const estado=lerLS('hce-secoes',{});
   doca.querySelectorAll('details.hc-editor-card').forEach(d=>{const k=chaveCard(d);if(k in estado)d.open=estado[k];d.addEventListener('toggle',()=>{const s=lerLS('hce-secoes',{});s[chaveCard(d)]=d.open;gravarLS('hce-secoes',s);});});
-  cardPosicao();cardGiro();cardSom();cardLuz();cardMov();cardCargo();window.hceProntos?.card(novoCard);
+  cardPosicao();cardGiro();cardSom();cardLuz();cardMov();cardCargo();window.hceProntos?.card(novoCard);limparObjeto();limparCenario();limparEquipe();
   melhorarNumeros(doca);new MutationObserver(()=>melhorarNumeros(doca)).observe(doca,{childList:true,subtree:true});
   /* nome em snake_case, como no resto do editor */
   const nm=doca.querySelector('#hc-piece-name');if(nm){nm.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();doca.querySelector('[data-ed="rename"]')?.click();}});
@@ -131,6 +131,99 @@
   inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();aplicar(inp);inp.blur();}});
   inp.addEventListener('change',()=>aplicar(inp));});}
 
+ /* 04/12 (v28, pedido do David): o painel do objeto sem controles repetidos. Nada é apagado, os botões só mudam de lugar ou ficam escondidos:
+    - "Girar e espelhar" sai: o giro no chão é o Y do cartão Giro; os dois Espelhar e a dica das portas vão para o cartão Giro;
+    - "Ajustes avançados" sai: a inclinação é o X e o Z do cartão Giro; "Restaurar objeto" vai para o cartão do objeto selecionado;
+    - "Tamanho e altura" vira "Tamanho": a altura do chão é o Y do cartão Posição. */
+ function limparObjeto(){if(!doca)return;const pg=doca.querySelector('[data-editor-page="objects"]');if(!pg)return;
+  const esconde=n=>{if(n&&!n.hidden){n.hidden=true;n.style.display='none';}};
+  const giro=pg.querySelector('.hce-c-giro .hce-cc');
+  if(giro&&!giro.querySelector('.hce-espelhos')){const l=document.createElement('div');l.className='hce-espelhos';l.style.cssText='grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap';
+   for(const k of ['mirror-x','mirror-z']){const b=pg.querySelector('[data-ed="'+k+'"]');if(b)l.append(b);}
+   giro.append(l);const dica=pg.querySelector('.hc-rotation-card .hc-editor-lead');if(dica){dica.style.gridColumn='1/-1';dica.style.margin='0';giro.append(dica);}}
+  esconde(pg.querySelector('.hc-rotation-card'));
+  const rs=pg.querySelector('.hc-advanced-card [data-ed="reset"]'),cs=pg.querySelector('.hc-selected-card .hc-card-controls');if(rs&&cs)cs.append(rs);
+  esconde(pg.querySelector('.hc-advanced-card'));
+  const py=pg.querySelector('.hc-measures-card #hc-piece-y');esconde(py?py.closest('label')||py:null);esconde(pg.querySelector('.hc-measures-card [data-ed="height"]'));
+  const tt=pg.querySelector('.hc-measures-card summary span');if(tt&&tt.textContent==='Tamanho e altura')tt.textContent='Tamanho';}
+ /* 04/12 (v29, pedido do David): a aba "Cenário e câmera" mais curta. Nada é apagado: os mesmos botões e caixas, com os mesmos eventos.
+    - "Arrastar câmera" sai (é o "Mover a vista" do topo);
+    - Encaixes e proteção: dois grupos (Ver na tela / Liberar), nomes claros, chave liga/desliga e "🔓 liberado" no título;
+    - Importar e Exportar juntos em "Cópia em arquivo"; "Como editar" e "Atalhos" juntos em "Atalhos e dicas";
+    - "Objetos ocultos" vai para a aba Objeto; Recuperar ganha aviso; os cartões pouco usados ficam fechados no fim. */
+ const CHAVES29=[['hc-show-gaps','Medidas das passagens','Mostra em metros a largura livre entre as paredes (portas e corredores).'],
+  ['hc-show-collisions','Onde os personagens não passam','Pinta as barreiras que os NPCs e o jogador contornam.'],
+  ['hc-allow-wall','Encostar nas paredes','Deixa o móvel encostar e entrar na parede.'],
+  ['hc-edit-unlock','Mexer nas mesas e no sofá','Vêm travados porque os personagens sentam neles. O que você bloqueou continua bloqueado.']];
+ function cssV29(){if(document.getElementById('hce-v29-css'))return;const s=document.createElement('style');s.id='hce-v29-css';const r='html body #hc-integrated .hc-edit ';
+  s.textContent=r+'.hce-chaves{display:flex!important;flex-direction:column!important;gap:2px!important}'+
+   r+'.hce-chaves label{display:flex!important;align-items:flex-start!important;gap:10px!important;padding:6px 0!important;margin:0!important;cursor:pointer!important;background:none!important;border:0!important}'+
+   r+'.hce-chaves input[type=checkbox]{appearance:none!important;-webkit-appearance:none!important;flex:0 0 36px!important;width:36px!important;height:20px!important;min-height:0!important;margin:2px 0 0!important;padding:0!important;border:0!important;border-radius:10px!important;background:#D8D4C8!important;position:relative!important;cursor:pointer!important;transition:background .15s}'+
+   r+'.hce-chaves input[type=checkbox]::before{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0003;transition:left .15s}'+
+   r+'.hce-chaves input[type=checkbox]:checked{background:#5E43A8!important}'+r+'.hce-chaves input[type=checkbox]:checked::before{left:18px}'+
+   r+'.hce-ch-t b{display:block!important;font-size:14px!important;font-weight:600!important;color:#2E3358!important;line-height:1.3!important}'+
+   r+'.hce-ch-t small{display:block!important;font-size:12px!important;font-weight:400!important;color:#7A7F94!important;line-height:1.35!important;margin-top:1px!important}'+
+   r+'.hce-grupo{font-size:12px!important;font-weight:600!important;color:#7A7F94!important;letter-spacing:.03em!important;margin:8px 0 0!important}'+
+   r+'.hce-libtag{margin-left:8px!important;font-size:12px!important;font-weight:600!important;padding:2px 8px!important;border-radius:8px!important;background:#FFF1D6!important;color:#8A5A00!important}'+
+   r+'.hce-atalhos-dl{display:grid!important;grid-template-columns:auto 1fr!important;gap:6px 10px!important;margin:10px 0 0!important;align-items:center!important}'+
+   r+'.hce-atalhos-dl>div{display:contents!important}'+r+'.hce-atalhos-dl :is(dt,dd){margin:0!important;font-size:13px!important;color:#4B5167!important}'+
+   r+'.hce-aviso29{font-size:12px!important;color:#8E3B2A!important;margin:6px 0 0!important;line-height:1.35!important}';
+  document.head.append(s);}
+ function limparCenario(){if(!doca)return;const pgL=doca.querySelector('[data-editor-page="layout"]'),pgO=doca.querySelector('[data-editor-page="objects"]');if(!pgL||!pgO)return;cssV29();
+  const esconde=n=>{if(n&&!n.hidden){n.hidden=true;n.style.display='none';}};
+  esconde(doca.querySelector('.hc-camera-card [data-ed="pan"]'));
+  /* Encaixes e proteção */
+  const pr=doca.querySelector('.hc-protection-card'),prc=pr?.querySelector('.hc-card-controls');
+  if(prc&&!prc.classList.contains('hce-chaves')){const lab=id=>{const i=doca.querySelector('#'+id);return i?i.closest('label'):null;};
+   if(CHAVES29.every(([id])=>lab(id))){prc.classList.add('hce-chaves');const g=t=>{const d=document.createElement('div');d.className='hce-grupo';d.textContent=t;return d;};
+    CHAVES29.forEach(([id,t,sub],k)=>{const l=lab(id),i=l.querySelector('input');[...l.childNodes].forEach(n=>{if(n!==i)n.remove();});
+     const sp=document.createElement('span');sp.className='hce-ch-t';sp.innerHTML='<b></b><small></small>';sp.firstChild.textContent=t;sp.lastChild.textContent=sub;l.title='';l.append(sp);
+     if(k===0)prc.append(g('👁️ Ver na tela'));if(k===2)prc.append(g('🔓 Liberar (só enquanto edita)'));prc.append(l);});}}
+  if(pr){const sm=pr.querySelector('summary,h4');let tag=sm?.querySelector('.hce-libtag');const on=['hc-allow-wall','hc-edit-unlock'].some(id=>doca.querySelector('#'+id)?.checked);
+   if(sm&&on&&!tag){tag=document.createElement('span');tag.className='hce-libtag';tag.textContent='🔓 liberado';sm.append(tag);}if(tag&&!on)tag.remove();}
+  /* Cópia em arquivo: Exportar e Importar juntos */
+  const fc=doca.querySelector('.hc-files-card'),fcc=fc?.querySelector('.hc-card-controls'),exp=doca.querySelector('[data-ed="export"]'),caixaExp=doca.querySelector('.hcx-arq-exportar');
+  if(fcc&&exp&&caixaExp&&caixaExp.contains(exp)){fcc.prepend(exp);esconde(caixaExp.closest('.hce-solto')||caixaExp);}
+  if(fc){const t=fc.querySelector(':scope>summary span,:scope>h4 span');if(t&&t.textContent!=='Cópia em arquivo')t.textContent='Cópia em arquivo';
+   const p=fc.querySelector('.hc-editor-lead');const txt='O cenário fica guardado quando você clica em 💾 Salvar. Exporte só para ter uma cópia em arquivo.';if(p&&p.textContent!==txt)p.textContent=txt;}
+  /* Atalhos e dicas: Como editar + Atalhos */
+  const hc=doca.querySelector('.hc-help-card'),at=doca.querySelector('.hcx-atalhos'),dl=at?.querySelector('dl');
+  if(hc&&dl){dl.classList.add('hce-atalhos-dl');hc.append(dl);esconde(at.closest('.hce-solto')||at);}
+  if(hc){const t=hc.querySelector(':scope>summary span');if(t&&t.textContent!=='Atalhos e dicas')t.textContent='Atalhos e dicas';}
+  /* Recuperar: aviso */
+  const rc=doca.querySelector('.hc-recovery-card');if(rc&&!rc.querySelector('.hce-aviso29')){const p=document.createElement('p');p.className='hce-aviso29';p.textContent='⚠️ "Último cenário enviado" troca o cenário atual pelo que está no jogo. "Desfazer restauração" volta atrás.';rc.append(p);}
+  /* Objetos ocultos vai para a aba Objeto */
+  const oc=doca.querySelector('.hc-hidden-card');if(oc&&oc.closest('[data-editor-page]')!==pgO)pgO.append(oc);
+  /* ordem da aba (uma vez): os pouco usados no fim, e fechados na primeira vez */
+  if(!pgL.dataset.hce29){const aj=doca.querySelector('.hc-ajuda-card');if(fc&&rc&&hc&&aj){pgL.dataset.hce29='1';for(const c of [fc,rc,hc,aj])pgL.append(c);
+   if(!lerLS('hce-v29',false)){for(const c of [rc,hc,aj])if(c.tagName==='DETAILS')c.open=false;gravarLS('hce-v29',true);}}}}
+ /* 04/12 (v30, pedido do David): a aba Equipe mais curta. Nada é apagado: os mesmos campos e botões, com os mesmos eventos.
+    - "Posição dos NPCs" vira "📍 Lugar de <pessoa>", com "Mudar lugar (clique no chão)" no topo; a caixa Personagem some (a escolha é a lista da Equipe);
+    - "Sequência" vira "🚶 Trajeto de <pessoa>": sem a lista técnica de clipes, "Repetir rota" com chave, botões em Pontos e Testar;
+    - textos velhos ("Exporte o layout"...) trocados; "Mouse da mesa" começa fechado. */
+ function limparEquipe(){if(!doca)return;const pg=doca.querySelector('[data-editor-page="npcs"]');if(!pg)return;cssV29();
+  const esconde=n=>{if(n&&!n.hidden){n.hidden=true;n.style.display='none';}};
+  const nome=(window.hceEquipeNome?.()||'').trim(),de=nome?' de '+nome:'';
+  pg.querySelectorAll(':scope>p.hc-editor-lead').forEach(p=>{if(/equipe do andar/i.test(p.textContent))esconde(p);});
+  const fe=doca.querySelector('fieldset.hc-npc-editor:not(#hc-route-editor)');
+  if(fe){const lg=fe.querySelector('legend'),t='📍 Lugar'+de;if(lg&&lg.textContent!==t)lg.textContent=t;
+   const s=fe.querySelector('#hc-npc-select');esconde(s?s.closest('label')||s:null);
+   let b=fe.querySelector('.hce-mudar-lugar');if(!b&&window.hceLugar){b=document.createElement('button');b.type='button';b.className='hce-mudar-lugar';b.style.gridColumn='1/-1';b.onclick=()=>window.hceLugar();(lg||fe.firstChild).after(b);}
+   if(b){const at=!!window.hceLugarAtivo?.(),tx=at?'👆 Agora clique no chão…':'📍 Mudar lugar (clique no chão)';if(b.textContent!==tx)b.textContent=tx;b.style.background=at?'#F2D58E':'';}
+   const sm=[...fe.querySelectorAll(':scope>small')].find(x=>!x.id),txt='Altura 0 = no chão. Clique em Aplicar posição para valer.';if(sm&&sm.textContent!==txt)sm.textContent=txt;}
+  const ui=doca.querySelector('#hc-route-editor');
+  if(ui){const fix=()=>{const nm=(window.hceEquipeNome?.()||'').trim(),lg=ui.querySelector('legend'),t='🚶 Trajeto'+(nm?' de '+nm:'');if(lg&&lg.textContent!==t)lg.textContent=t;
+    const nt=ui.querySelector('[data-route="notice"]');if(nt&&/Clips disponíveis/.test(nt.textContent)){const v=nt.textContent.replace(/^Clips disponíveis:[^.]*\.\s*/,'');if(v!==nt.textContent)nt.textContent=v;}};
+   fix();if(!ui.dataset.hce30){ui.dataset.hce30='1';new MutationObserver(fix).observe(ui,{childList:true,subtree:true,characterData:true});
+    const g=(t)=>{const d=document.createElement('div');d.className='hce-grupo';d.style.gridColumn='1/-1';d.textContent=t;return d;};
+    const add=ui.querySelector('[data-route="add"]');if(add)add.before(g('📌 Pontos'));
+    const lp=ui.querySelector('[data-route="loop"]'),ll=lp?.closest('label');
+    if(lp&&ll){const w=document.createElement('div');w.className='hce-chaves';w.style.gridColumn='1/-1';[...ll.childNodes].forEach(n=>{if(n!==lp)n.remove();});
+     const sp=document.createElement('span');sp.className='hce-ch-t';sp.innerHTML='<b>Repetir rota</b><small>Ao chegar no último ponto, volta para o primeiro.</small>';ll.append(sp);ll.before(w);w.append(ll);}
+    const run=[...ui.querySelectorAll(':scope>button')].find(b=>/Executar sequência/.test(b.textContent));if(run)run.textContent='▶ Ver no jogo';
+    const small=[...ui.querySelectorAll(':scope>small')].find(x=>!x.dataset.route);if(small){small.textContent='O trajeto procura passagem livre. Clique em 💾 Salvar para guardar o trajeto.';small.style.gridColumn='1/-1';}
+    const ts=ui.querySelector('[data-route="test"]'),st=ui.querySelector('[data-route="stop"]');if(ts&&st){ui.append(g('▶️ Testar'));ts.textContent='Testar rota aqui';ui.append(ts,st);if(run)ui.append(run);if(small)ui.append(small);}}}
+  const mc=pg.querySelector('.hce-c-mouse');if(mc&&!lerLS('hce-v30',false)){mc.open=false;gravarLS('hce-v30',true);}}
  /* ---------- 3. cartões novos no painel do objeto ---------- */
  function novoCard(classe,titulo,html,depois){const d=document.createElement('details');d.className='hc-editor-card '+classe;d.open=lerLS('hce-secoes',{})[classe]??true;
   d.innerHTML=`<summary>${titulo}</summary><div class="hc-card-controls hce-cc">${html}</div>`;

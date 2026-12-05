@@ -159,9 +159,15 @@
      <div class="hce-campo"><label>Na mão</label><div class="hce-linha">${maosBotoes(a)}</div></div>
      <div class="hce-linha"><button class="hce-bt cinza" data-d="esq" ${passoSel?'':'disabled'}>◀ Antes</button><button class="hce-bt cinza" data-d="dir" ${passoSel<A.length-1?'':'disabled'}>Depois ▶</button><button class="hce-bt verm" data-d="tiraPasso" ${A.length>1?'':'disabled'}>🗑️</button></div></div>`;}
    const SONS=[['','— sem som —'],['impressora','🖨️ Impressora'],['xerox','🖨️ Xerox'],['fax','📠 Fax'],['clique2','🥫 Máquina (clique)'],['bebedouro','💧 Bebedouro'],['torneira','🚰 Torneira'],['cafeteira','☕ Cafeteira'],['gole','☕ Gole'],['porta','🚪 Porta / gaveta'],['cadeira','🪑 Cadeira'],['celular','📱 Celular']];
-   const EFS=[['','Nenhum'],['folha','📄 Folha saindo (xerox, impressora)'],['lata','🥫 Lata caindo (máquina)'],['copo','💧 Copo enchendo (bebedouro, café)'],['gaveta','🗄️ Gaveta abrindo']];
-   h+=`<div class="hce-card"><div class="hce-tit">🔊 Som ao chegar <span class="hce-sub" style="margin-left:auto">todo ${esc(nm.toLowerCase())}</span></div><div class="hce-linha"><select class="hce-busca" id="hce-vd-som" style="flex:1">${SONS.map(([v,t])=>`<option value="${v}" ${(T.som||'')===v?'selected':''}>${t}</option>`).join('')}</select><button class="hce-bt verde" data-d="ouvir" title="Ouvir">▶</button></div>
-    <div class="hce-tit">✨ Efeito</div><select class="hce-busca" id="hce-vd-ef">${EFS.map(([v,t])=>`<option value="${v}" ${(T.efeito||'')===v?'selected':''}>${t}</option>`).join('')}</select><div class="hce-sub">O efeito aparece no jogo na próxima build.</div></div>`;}
+   const EFS=[['','Nenhum'],['folha','📄 Folha saindo (xerox, impressora)'],['lata','🥫 Lata caindo (máquina)'],['copo','💧 Copo enchendo (bebedouro, café)'],...(T.efeito==='gaveta'?[['gaveta','🗄️ Gaveta abrindo (não faz nada no jogo)']]:[])];   /* v31: "gaveta" saiu da lista (as gavetas abrem pelo gaveta_140) */
+   /* v31 (pedido do David): Som e Efeito num cartão só. Se o objeto do lugar tem som próprio (aba Cenário), é ele que toca no jogo:
+      o cartão mostra esse som e guarda a escolha do tipo como "som de reserva" dos outros lugares sem som próprio. */
+   const so=somDoObjeto(l),selSom=`<div class="hce-linha"><select class="hce-busca" id="hce-vd-som" style="flex:1">${SONS.map(([v,t])=>`<option value="${v}" ${(T.som||'')===v?'selected':''}>${t}</option>`).join('')}</select><button class="hce-bt verde" data-d="ouvir" title="Ouvir">▶</button></div>`;
+   h+=`<div class="hce-card"><div class="hce-tit">🔔 Ao chegar <span class="hce-sub" style="margin-left:auto">todo ${esc(nm.toLowerCase())}</span></div>
+    ${so?`<div class="hce-sub">🔊 Toca o som do objeto: <b>${esc(so.nome)}</b>. Para mudar, vá na aba Cenário.</div><div class="hce-linha"><button class="hce-bt verde" data-d="ouvirObj">▶ Ouvir</button></div>
+    <details class="hce-sub" style="margin-top:6px"><summary style="cursor:pointer">Som de reserva (outros lugares de ${esc(nm.toLowerCase())} sem som próprio)</summary>${selSom}</details>`
+    :`<div class="hce-campo"><label>🔊 Som deste lugar</label>${selSom}</div>`}
+    <div class="hce-campo"><label>✨ Efeito</label><select class="hce-busca" id="hce-vd-ef">${EFS.map(([v,t])=>`<option value="${v}" ${(T.efeito||'')===v?'selected':''}>${t}</option>`).join('')}</select></div><div class="hce-sub">O efeito aparece no jogo na próxima build.</div></div>`;}
   h+=`<div class="hce-vd-info">🕒 <b>Quando acontece:</b> o Claude decide pela história.${HISTORIA[sel]?' '+esc(HISTORIA[sel]):''}</div>`;
   box.innerHTML=h;
   box.querySelectorAll('[data-nt]').forEach(b=>b.onclick=()=>{novoTipo=b.dataset.nt;desenharDir();aviso('👆 Clique no chão onde a pessoa vai ficar em pé');});
@@ -176,14 +182,21 @@
   ligarFaixa('esp',(mn,mx)=>{tipoAtual().espera=[mn,mx];sujo();});
  }
  const tempo=a=>(+a.min===+a.max?a.min:a.min+' a '+a.max)+' s';
- function faixa(id,[mn,mx]){return `<div class="hce-vd-faixa"><input type="range" id="hce-vd-${id}-a" min="1" max="60" step="1" value="${mn}"><input type="range" id="hce-vd-${id}-b" min="1" max="60" step="1" value="${mx}"></div>`;}
- function ligarFaixa(id,fn){const a=$('#hce-vd-'+id+'-a'),b=$('#hce-vd-'+id+'-b');if(!a||!b)return;const f=()=>{let x=+a.value,y=+b.value;if(x>y){if(document.activeElement===a)b.value=y=x;else a.value=x=y;}fn(x,y);};a.oninput=f;b.oninput=f;}
+ /* v31: o objeto do lugar (mesmo nome, o mais perto do alvo) e o som próprio dele, se tiver ("quando usam") — igual ao jogo (hceChegou) */
+ function somDoObjeto(l){try{if(!l||!l.nome)return null;const E=ed(),F=E.floors?.[l.andar||0];if(!F?.pieces)return null;const ax=l.alvo?.x??l.x,az=l.alvo?.z??l.z;let p=null,d=1e9;
+  for(const q of F.pieces){if(q.deleted||q.name!==l.nome)continue;const k=Math.hypot(q.cx+(q.dx||0)-ax,q.cz+(q.dz||0)-az);if(k<d){d=k;p=q;}}
+  const s=p&&window.hceExtras?.()?.pecas?.[F.name+'|'+p.id]?.som;if(!s||(s.quando||'uso')!=='uso')return null;const ref=window.hceSom?.normal(s)||'';if(!ref)return null;
+  return {ref,nome:String(window.hceSom?.nomeDe(ref)||ref).replace(/^[a-z]:/,'')};}catch{return null;}}
+ /* v31: cada barra com o nome (mínimo / máximo): o NPC sorteia um tempo entre os dois */
+ function faixa(id,[mn,mx]){const r=(k,v,t)=>`<label style="display:flex;flex-direction:column;flex:1;gap:2px;min-width:0"><span class="hce-sub">${t} <b id="hce-vd-${id}-${k}v">${String(v).replace('.',',')} s</b></span><input type="range" id="hce-vd-${id}-${k}" min="1" max="60" step="1" value="${v}"></label>`;return `<div class="hce-vd-faixa">${r('a',mn,'mínimo')}${r('b',mx,'máximo')}</div>`;}
+ function ligarFaixa(id,fn){const a=$('#hce-vd-'+id+'-a'),b=$('#hce-vd-'+id+'-b');if(!a||!b)return;const f=()=>{let x=+a.value,y=+b.value;if(x>y){if(document.activeElement===a)b.value=y=x;else a.value=x=y;}const va=$('#hce-vd-'+id+'-av'),vb=$('#hce-vd-'+id+'-bv');if(va)va.textContent=x+' s';if(vb)vb.textContent=y+' s';fn(x,y);};a.oninput=f;b.oninput=f;}
  function maosBotoes(a){const cat=(ed().catalog||[]).filter(o=>!/case|shelf|estante|prateleira|rack|cabinet/i.test(o.name)&&(!o.size||Math.max(...o.size)<.5)),ach=MAOS.map(([ic,nm,re,id])=>{const it=(id&&cat.find(o=>o.id===id))||cat.find(o=>re.test(o.name));return it?[ic,nm,it.id]:null;}).filter(Boolean);
   return `<button class="hce-mao ${!a.objeto?'at':''}" data-mao="">nada</button>`+ach.map(([ic,nm,id])=>`<button class="hce-mao ${a.objeto===id?'at':''}" data-mao="${esc(id)}">${ic} ${esc(nm)}</button>`).join('')+(a.objeto&&!ach.some(x=>x[2]===a.objeto)?`<button class="hce-mao at" data-mao="${esc(a.objeto)}">⭐ ${esc(String(window.hceApelidoCatalogo?.(a.objeto)||a.objeto).replace(/_/g,' ').slice(0,16))}</button>`:'')+`<button class="hce-mao" data-outro="1">＋ outro</button>`;}
  function passoAtual(){const A=acoesDe(tipoAtual(),true);passoSel=Math.min(passoSel,A.length-1);return A[passoSel];}
  function botaoDir(d){const A=acoesDe(tipoAtual(),d!=='girar'&&d!=='apagar');
   if(d==='girar'){lugarSel.ang=((lugarSel.ang??0)+Math.PI/2)%(Math.PI*2);gravarLugar(lugarSel);}
   else if(d==='apagar'){apagarLugar();return;}
+  else if(d==='ouvirObj'){const so=somDoObjeto(lugarSel);if(so)window.hceSom?.tocar(so.ref);return;}
   else if(d==='ouvir'){const s=tipoAtual()?.som;if(s)window.hceSom?.tocar('p:'+s);else aviso('Escolha um som');return;}
   else if(d==='esq'&&passoSel>0){[A[passoSel-1],A[passoSel]]=[A[passoSel],A[passoSel-1]];passoSel--;sujo();}
   else if(d==='dir'&&passoSel<A.length-1){[A[passoSel+1],A[passoSel]]=[A[passoSel],A[passoSel+1]];passoSel++;sujo();}
@@ -222,6 +235,7 @@
  let sujoT=0;function sujo(){sujoT=Date.now();V()&&(V().lugares&&(root().hceVidaSujo=true));}
  function exportar(){const T={};for(const [k,t] of Object.entries(V().TIPOS)){const {clip,espera,objeto,acoes,oculto,som,efeito,sentado,pegar}=t;T[k]={clip,espera,objeto,acoes,oculto,som,efeito,sentado,pegar};}
   return {versao:1,tipos:T,perfis:V().PERFIS,fixos:V().FIXOS.map(({_k,...f})=>f),moveis:aj()};}
+ window.hceVidaDados=()=>{try{return V()?exportar():null;}catch{return null;}};   /* cópia completa (⬇ .json) */
  async function banco(){try{return window.claude?.use?await claude.use('db'):null;}catch{return null;}}
  async function salvar(){const db=await banco();if(!db)return;try{await db.doc('vida/ajustes').set({dados:JSON.stringify(exportar()),quando:new Date().toISOString()});root().hceVidaSujo=false;}catch(e){aviso('⚠️ A aba Vida não foi salva ('+(e?.code||'erro')+')');}}
  async function carregar(){const db=await banco();if(!db||carregou)return;carregou=true;

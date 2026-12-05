@@ -145,7 +145,7 @@ body.hce-m-vida .hce-vd-rot{display:flex}
 .hce-vd-pinos>*{pointer-events:auto}
 #hce-vd-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 #hce-vd-svg .hce-vd-ponta{pointer-events:auto;cursor:grab}
-.hce-vd-flutua{position:absolute;left:12px;top:10px;display:flex;gap:8px}
+.hce-vd-flutua{position:absolute;right:12px;top:10px;display:flex;gap:8px}   /* 30/11: à direita (à esquerda ficava atrás da coluna) */
 .hce-vd-flutua .hce-bt{padding:7px 12px;font-size:13px}
 .hce-vd-dica{position:absolute;right:12px;bottom:10px;background:rgba(255,255,255,.93);border-radius:12px;padding:7px 11px;font:700 12px Nunito,sans-serif;color:#6b7785;pointer-events:none}
 .hce-vd-pino{position:absolute;display:flex;flex-direction:column;align-items:center;gap:2px;transform:translate(-50%,-100%);cursor:grab;touch-action:none;user-select:none}
@@ -353,3 +353,26 @@ body.hce-mirando #hc-integrated canvas{cursor:crosshair!important}
 .hce-it-pronto em{position:absolute;top:4px;left:5px;font-style:normal;font-size:12px}
 .hce-it-x{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:7px;background:#fde4dc;color:#a83a26;font-size:11px;font-weight:900;opacity:0;transition:opacity .15s}
 .hce-it-pronto:hover .hce-it-x{opacity:1}
+/* [v25] ✕ tirar do catálogo em todos os itens; ↩ sempre à vista nos tirados */
+.hce-it{position:relative}
+.hce-it:hover .hce-it-x{opacity:1}
+.hce-it .hce-it-volta{opacity:1;background:#dff0d8;color:#2f5131}
+/* [v11] formas de luz: fileira e "Minhas formas" */
+.hce-lz-fil{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.hce-lz-fil label{display:flex;flex-direction:column;gap:2px;font-size:12px;color:#5c6b7a;min-width:80px}
+.hce-lz-fil input,.hce-lz-fil select{font:inherit;font-size:14px;padding:5px 7px;border-radius:8px;border:1px solid #d9d0bd;background:#fff;color:#1f2d3d;width:100%;box-sizing:border-box}
+.hce-lz-flista{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hce-lz-flista span{display:inline-flex;align-items:center;background:#f3eee2;border-radius:10px;overflow:hidden}
+.hce-lz-flista button{border:0;background:none;cursor:pointer;font:inherit;font-size:13px;padding:5px 8px;display:flex;align-items:center;gap:6px;color:#1f2d3d}
+.hce-lz-flista button:hover{background:#e8e0cf}
+.hce-lz-flista i{width:12px;height:12px;border-radius:3px;display:inline-block;box-shadow:0 0 0 1px #0002}
+
+/* 30/11: "Bloquear objeto", "Esconder objeto na edição" e "Excluir objeto" voltam ao cartão Objeto selecionado
+   (a camada hcx os escondia porque ficavam na barrinha flutuante, que saiu na versão 8) */
+html body.hce #hc-integrated .hc-edit.hcx .hc-selected-card :is([data-ed="delete"],label:has(#hc-piece-lock),label:has(#hc-piece-hide)){display:flex!important;align-items:center;gap:6px}
+html body.hce #hc-integrated .hc-edit.hcx .hc-selected-card label:has(#hc-piece-lock){font-weight:800;color:var(--hce-ink)}
+/* 30/11: textos do painel da direita um pouco menores (14 px → ~13 px) */
+html body.hce .hce-dir>*,html body.hce #hc-integrated .hc-edit.hce-doca .hc-editor-workspace>*,html body.hce #hc-integrated .hc-edit.hce-doca .hce-doca-abas{zoom:.93}
+
+/* 30/11: selo de versão, igual ao do editor de animação */
+.hce-selo{display:inline-flex;align-items:center;margin-left:10px;padding:3px 11px;border-radius:999px;background:#5b7d5a;color:#fff;font-size:12.5px;font-weight:900;white-space:nowrap}

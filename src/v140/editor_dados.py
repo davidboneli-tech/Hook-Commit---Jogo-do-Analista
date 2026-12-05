@@ -14,7 +14,7 @@ O que entra no jogo:
 """
 import json, os, re
 
-REVISAO = 'layout-david-20261207'   # muda = o navegador do jogador troca o rascunho antigo pelo cenário novo
+REVISAO = 'layout-david-20261207'   # base; em aplicar() ganha a assinatura do cenário exportado (04/12: cenário novo com a mesma revisão ficava escondido atrás do rascunho do navegador)
 
 
 def _troca(h, a, b, nome, n=1):
@@ -89,8 +89,11 @@ def aplicar(h, pasta):
         j0 = h.index('const HC_LAYOUT_PADRAO=') + len('const HC_LAYOUT_PADRAO=')
         _, fim = json.JSONDecoder().raw_decode(h, j0)
         h = h[:j0] + json.dumps(lay, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + h[fim:]
-        h = re.sub(r"revision='layout-david-\d+'", "revision='" + REVISAO + "'", h, count=1)
-        assert REVISAO in h, 'revisão do layout não encontrada'
+        import zlib
+        rev = REVISAO + '%010d' % zlib.crc32(json.dumps(lay, sort_keys=True).encode())   # cada cenário exportado = revisão nova
+        h = re.sub(r"revision='layout-david-\d+'", "revision='" + rev + "'", h, count=1)
+        assert rev in h, 'revisão do layout não encontrada'
+        print('revisão do cenário:', rev)
     # 2.2 lugares das rotinas guardam a peça (para o som e o efeito do objeto)
     h = _troca(h, "L.push({tipo:regra[1],andar,x:q.x,z:q.z,ang:Math.atan2(cx-q.x,cz-q.z),nome:p.name,alvo:{x:cx,z:cz}});",
                "L.push({tipo:regra[1],andar,x:q.x,z:q.z,ang:Math.atan2(cx-q.x,cz-q.z),nome:p.name,alvo:{x:cx,z:cz},pid:p.id});", 'lugar com peça')

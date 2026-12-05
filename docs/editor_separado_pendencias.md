@@ -257,3 +257,55 @@ Fonte do código: `11_codigo_fonte/editor_separado/editor_juntar.js`, já inclu�
   - 44 objetos com nome vago ou número ganharam nome descritivo (papéis, pastas, livros, canecas, sofás verdes, bebedouro_13 etc.). A lista fica em `11_codigo_fonte/editor_separado/limpeza_catalogo_0312.json`, e o `nomes_snake.py` aplica essa lista ao gerar a tabela.
 - ~~Ainda falta: o jogo mostrar os .glb importados.~~ **✅ 04/12:** feito para a 1.4.0. Os scripts são `v140/glb_140.py` e a parte `_glb` do `editor_dados.py`; os detalhes estão no item 2.7 da lista da 1.4.0. O jogo lê os .glb com o mesmo `lerGlb` do editor, então a textura e o andar do rato funcionam. Isso resolve o D4 (.glb) e o H6 para os arquivos que estão em `objetos_para_incluir`.
 
+
+## V. Versão 28 (04/12/2026): painel do objeto sem controles repetidos (parte 1 de 3)
+Pedido do David: "tem muita informação nesse editor de cenário… muita coisa repetida". O pente fino é feito em três partes, cada uma com o OK dele: 1 painel do objeto, 2 Cenário e câmera, 3 Vida e Equipe.
+- Parte 1 (feita com `edit_version` na versão publicada; a fonte `editor_separado/editor_painel.js` tem a mesma função `limparObjeto`, e o selo do `editor_ui.js` está em 28):
+  - "Girar e espelhar" sai. O giro no chão fica só no Y do cartão 🔄 Giro X·Y·Z. Os dois Espelhar e a dica das portas vão para o cartão Giro.
+  - "Ajustes avançados" sai. A inclinação fica só no X e no Z do cartão Giro. "Restaurar objeto" vai para o cartão do objeto selecionado.
+  - "Tamanho e altura" vira "Tamanho". A altura do chão fica só no Y do cartão 📐 Posição.
+  - Nada foi apagado: os botões antigos continuam na página, escondidos, e os cartões novos usam eles por dentro.
+- Testado com uma cópia do painel montada à parte (a lógica e a ordem dos cartões). No editor publicado, quem confere é o David, porque o navegador do Claude não entra na conta dele.
+- Versão 27 foi a do mouse do Sérgio (ver lista da 1.4.0, 5f.4).
+- ✅ David conferiu a versão 28: "Ficou bom".
+
+## W. Versão 29 (04/12/2026): aba "Cenário e câmera" arrumada (parte 2 de 3)
+Feita com `edit_version` na versão publicada; a fonte `editor_separado/editor_painel.js` tem a mesma função `limparCenario`, e o selo do `editor_ui.js` está em 29. Nada foi apagado.
+- "Arrastar câmera" sai: é o mesmo que "Mover a vista" do topo.
+- Encaixes e proteção (David usa): dois grupos com chave liga/desliga e uma linha de explicação.
+  - 👁️ Ver na tela: "Medidas das passagens" (antigo "Mostrar todos os vãos") e "Onde os personagens não passam" (antigo "Barreiras dos personagens").
+  - 🔓 Liberar (só enquanto edita): "Encostar nas paredes" (antigo "Permitir encaixe em paredes") e "Mexer nas mesas e no sofá" (antigo "Liberar mesas e sofá": destrava as peças travadas pelo jogo; o "Bloquear objeto" do David continua valendo).
+  - Com algo do grupo Liberar ligado, o título mostra "🔓 liberado".
+- "Cópia em arquivo": Exportar e Importar JSON juntos, com o aviso novo ("O cenário fica guardado quando você clica em 💾 Salvar…").
+- "Atalhos e dicas": "Como editar" e "Atalhos" juntos.
+- "Recuperar uma versão" ganha aviso de que "Último cenário enviado" troca o cenário atual pelo do jogo.
+- "Objetos ocultos" foi para o fim da aba Objeto.
+- Ordem: Selecionar/Mover a vista, Seu ponto de vista, Encaixes e proteção, Cópia em arquivo, Recuperar, Atalhos e dicas, Ajuda e créditos. Os três últimos começam fechados (uma vez só; depois o editor lembra como o David deixou).
+- Testado com uma cópia do painel (ordem, textos, chaves e o "🔓 liberado"). No editor publicado, quem confere é o David.
+- ✅ David conferiu a versão 29: "Ficou boa".
+
+## X. Versão 30 (04/12/2026): aba Equipe arrumada (parte 3a; a aba Vida vem depois)
+Feita com `edit_version` na versão publicada; fontes locais iguais (`editor_painel.js` com `limparEquipe`, `editor_equipe.js`, selo 30). Nada foi apagado.
+- O cartão "✋ Na mão", que era só um aviso, virou um botão no fim da Animação: "✋ Objeto na mão → editor de animação".
+- O cartão "📍 Lugar" saiu. O "Mudar lugar (clique no chão)" foi para o topo do painel antigo, que agora se chama "📍 Lugar de <pessoa>" (`window.hceLugar`, `hceLugarAtivo`, `hceEquipeNome` no editor_equipe.js).
+- A caixa "Personagem" do painel antigo ficou escondida: ela já seguia a pessoa escolhida na lista da Equipe.
+- O texto técnico comprido (graus, "Exporte o layout", "Sérgio/Marcos…") virou "Altura 0 = no chão. Clique em Aplicar posição para valer." A frase "A equipe do andar…" saiu.
+- "Sequência · <pessoa>" virou "🚶 Trajeto de <pessoa>":
+  - a lista "Clips disponíveis: …" saiu; o aviso de quando falta o andar continua;
+  - "Repetir rota" virou chave, com a linha "Ao chegar no último ponto, volta para o primeiro.";
+  - os botões ficaram em dois grupos, 📌 Pontos e ▶️ Testar ("Testar rota aqui", "Parar / Resetar", "▶ Ver no jogo", que é o antigo "Executar sequência no jogo");
+  - o texto ficou "O trajeto procura passagem livre. Clique em 💾 Salvar para guardar o trajeto."
+- "🖱️ Mouse da mesa" começa fechado (uma vez só).
+- Testado com uma cópia do painel. No editor publicado, quem confere é o David.
+
+## Y. Versão 31 (04/12/2026): aba Vida (parte 3b, fim do pente fino)
+Feita com `edit_version` na versão publicada; fonte local igual (`editor_vida.js`, selo 31). Nada do que o David salvou muda.
+- "Som ao chegar" e "Efeito" viraram um cartão só, "🔔 Ao chegar".
+  - Se o objeto do lugar tem som próprio (aba Cenário, "quando usam"), o cartão mostra "Toca o som do objeto: <nome>" com ▶ Ouvir. É esse som que o jogo toca (`hceChegou`). A escolha do tipo fica num "Som de reserva", fechado, que vale para os outros lugares do mesmo tipo sem som próprio.
+  - Sem som próprio (celular no corredor, banheiro, conversa), a caixa continua, agora chamada "Som deste lugar".
+  - O objeto do lugar é achado como no jogo: mesma peça pelo nome, a mais perto do alvo (`somDoObjeto`).
+- A opção "🗄️ Gaveta abrindo" saiu do Efeito (não fazia nada no jogo). Se algum tipo já estiver com ela, aparece marcada como "não faz nada no jogo".
+- "Quanto tempo" (e o tempo do banheiro e do sofá): cada barra com o nome, mínimo e máximo, e o valor ao lado. O NPC sorteia um tempo entre os dois.
+- Testado: sintaxe do arquivo inteiro, a busca do som do objeto (máquina com som próprio, cafeteira sem, ponto fixo) e as barras. No editor publicado, quem confere é o David.
+- Observação: na aba Vida, "◀ Antes" e "Depois ▶" mudam a ORDEM do passo (não só navegam). Ficou como estava.
+- ✅ David conferiu as versões 30 e 31: "Ficaram boas". O pente fino do editor de cenário (partes 1 a 3) está fechado.

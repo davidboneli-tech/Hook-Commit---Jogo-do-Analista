@@ -81,6 +81,8 @@ if dados_editor:
     h = conversa_140.aplicar(h)   # 04/12: na conversa o NPC para de teclar e vira para o jogador
     import maos_140
     h = maos_140.aplicar(h, dados_editor)   # 04/12: objeto na mão (equipe/maos → maos.json): celular da Helena, caneta da Bianca
+    import fotos_140
+    h = fotos_140.aplicar(h, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fotos_retratos'))   # 04/12: fotos nos porta-retratos (5f.1)
 
 open(dst, 'w', encoding='utf-8', newline='').write(h)
 shutil.rmtree(tmp, ignore_errors=True)

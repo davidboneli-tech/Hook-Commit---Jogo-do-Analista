@@ -39,9 +39,10 @@
   /* clique no chão com "Mudar lugar" ligado: o NPC vai para lá */
   const cv=root().querySelector('canvas');
   cv.addEventListener('pointerdown',e=>{if(modo!=='equipe'||!lugarAtivo||!sel)return;e.stopImmediatePropagation();e.preventDefault();
-   const E=ed(),g=E.pontoNoChao(e.clientX,e.clientY),n=npc();if(!g||!n)return;n.placement={...n.placement,x:+g.x.toFixed(3),z:+g.z.toFixed(3)};E.salvarRascunho();lugarAtivo=false;try{E.updateStudioUi?.();}catch{}aviso('📍 '+mostra(sel)+' mudou de lugar. Ajuste a direção em "Posição dos NPCs".');desenharDir();},true);
+   const E=ed(),g=E.pontoNoChao(e.clientX,e.clientY),n=npc();if(!g||!n)return;n.placement={...n.placement,x:+g.x.toFixed(3),z:+g.z.toFixed(3)};E.salvarRascunho();lugarAtivo=false;try{E.updateStudioUi?.();}catch{}aviso('📍 '+mostra(sel)+' mudou de lugar. Ajuste a direção em "Lugar".');desenharDir();},true);
  }
  let lugarAtivo=false;
+ window.hceLugar=()=>botao('lugar');window.hceLugarAtivo=()=>lugarAtivo;window.hceEquipeNome=()=>sel?mostra(sel):'';   /* v30: o cartão Lugar foi para a Posição (editor_painel.js) */
  const mostra=n=>NOME[n]||n;
  const npc=()=>ed()?.npcsLista?.().find(n=>n.name===sel);
  function trocar(m){modo=m;document.body.classList.toggle('hce-m-equipe',m==='equipe');
@@ -78,14 +79,7 @@
    <div class="hce-tit">🎬 Animação</div>
    <div class="hce-anis">${clips.map(k=>{const [ic,nm]=clipeNome(k);return `<button class="hce-an ${k===anim.clip?'at':''}" data-clip="${esc(k)}"><span>${ic}</span>${esc(nm)}</button>`;}).join('')}</div>
    <div class="hce-player"><button data-e="inicio" title="Do começo">⏮</button><button data-e="play" title="Tocar / pausar">${anim.pausado?'▶':'⏸'}</button><div class="hce-barra"><i id="hce-prog"></i></div><button data-e="vel" title="Velocidade">${anim.vel}×</button></div>
-   <div class="hce-tit">✋ Na mão <span class="hce-sub" style="margin-left:auto">nesta animação</span></div>
-   <div class="hce-linha"><button class="hce-mao ${!c.objeto?'at':''}" data-obj="">nada</button>${achados.map(([ic,nm,id])=>`<button class="hce-mao ${c.objeto===id?'at':''}" data-obj="${esc(id)}">${ic} ${esc(nm)}</button>`).join('')}${favs.map(o=>`<button class="hce-mao ${c.objeto===o.id?'at':''}" data-obj="${esc(o.id)}">⭐ ${esc((window.hceApelidoCatalogo?.(o.id)||o.name).replace(/_/g,' ').slice(0,18))}</button>`).join('')}<button class="hce-mao" data-e="outro" title="Escolher qualquer objeto do catálogo">＋ outro</button></div>
-   ${c.objeto?`<div class="hce-card"><div class="hce-pil" style="align-self:flex-start"><button data-mao="esq" class="${c.mao==='esq'?'at':''}">✋ Esquerda</button><button data-mao="dir" class="${c.mao!=='esq'?'at':''}">Direita 🤚</button></div>
-    ${barra('hce-m-frente','Mais perto ↔ mais longe',c.frente||0,-.3,.3,.005,'m')}${barra('hce-m-lado','Para o lado',c.lado||0,-.3,.3,.005,'m')}${barra('hce-m-altura','Mais alto ↕ mais baixo',c.altura||0,-.3,.3,.005,'m')}
-    ${barra('hce-m-giro','Girar',c.giro||0,-180,180,5,'°')}${barra('hce-m-escala','Tamanho',c.escala||1,.1,2,.05,'×')}</div>`:''}
-   <div class="hce-tit">📍 Lugar</div>
-   <div class="hce-card"><button class="hce-bt ${lugarAtivo?'ouro':'cinza'}" data-e="lugar">${lugarAtivo?'👆 Agora clique no chão…':'📍 Mudar lugar (clique no chão)'}</button>
-    <div class="hce-sub">X, Y, Z e direção: nos campos de "Posição dos NPCs", logo abaixo.</div></div>`;
+   <a class="hce-bt cinza" href="https://claude.ai/artifact/4Zmgnq8wS1oC4NF3GjUA6W" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;margin-top:8px">✋ Objeto na mão → editor de animação</a>`;
   box.querySelectorAll('[data-clip]').forEach(b=>b.onclick=()=>{anim.clip=b.dataset.clip;anim.pausado=false;aplicarAnim();desenharDir();});
   box.querySelectorAll('[data-obj]').forEach(b=>b.onclick=()=>{const id=b.dataset.obj||null,pad=MAOS.find(m=>m[3]===id);mudaMao(pad?{objeto:id,escala:pad[4]}:{objeto:id});});
   box.querySelectorAll('[data-mao]').forEach(b=>b.onclick=()=>mudaMao({mao:b.dataset.mao}));
@@ -117,5 +111,6 @@
  /* ---------- guardar: banco da página (o Claude lê) ---------- */
  async function banco(){try{return window.claude?.use?await claude.use('db'):null;}catch{return null;}}
  async function salvarEquipe(){const db=await banco();if(!db)return;try{await db.doc('equipe/maos').set({dados:JSON.stringify(maos),quando:new Date().toISOString()});}catch{}}
+ window.hceEquipeDados=()=>maos;   /* cópia completa (⬇ .json) */
  async function carregarEquipe(){const db=await banco();if(!db||carregou)return;carregou=true;try{const s=await db.doc('equipe/maos').get();if(s.exists)maos=JSON.parse(s.data().dados||'{}');}catch{}}
 })();

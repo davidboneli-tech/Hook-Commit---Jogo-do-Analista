@@ -39,7 +39,13 @@ function hceDesenharMao(){const c=root.hceMao;if(!editState.on||!c||!c.objeto)re
  limpezaGpu['hce-mao']||(limpezaGpu['hce-mao']={});
  const f=c.frente||0,l=c.lado||0,u=c.altura||0;desenharObjeto('hce-mao',c._m,{x:m.x+F[0]*f+R[0]*l,y:m.y+u,z:m.z+F[2]*f+R[2]*l},[0,1,0],F);}
 """
+FORMAS = """
+/* [editor · v11] formas de luz: malhas acesas que o estúdio de luz monta (globalThis.__hcFormas = [{id, andar, sig, mesh}]) */
+function hceDesenharFormas(){const L=globalThis.__hcFormas;if(!L||!L.length)return;for(const f of L){if((f.andar||0)!==currentFloor||!f.mesh?.length)continue;
+ const e=limpezaGpu['hcf-'+f.id]||(limpezaGpu['hcf-'+f.id]={});drawCached(e,{gpuVersion:f.sig,cloneMesh:f.mesh},()=>f.mesh);}}
+"""
 k = h.index('function desenharVida(){'); h = h[:k] + MAO + h[k:]
+k = h.index('function desenharVida(){'); h = h[:k] + FORMAS + h[k:]
 # 1d. VIDA (parte 3): rotina encadeada, ajustes dos lugares e teste com o modo de edição ligado
 import vida_motor
 h = vida_motor.patch_motor(h)
@@ -50,9 +56,13 @@ h = luz_motor.patch_editor(h)
 sys.path.insert(0, os.path.join(aqui, '..', 'v140'))
 import cargo_motor   # [1.4.0] peças por cargo (vista Hoje / Pleno / Sênior)
 h = cargo_motor.patch_motor(h)
+import embutidos_motor   # 30/11: sem mouse embutido (Helena, Marcos) e sem o livro verde do Sérgio
+h = embutidos_motor.patch_motor(h)
+import bichos_motor   # 01/12: objetos que andam pela sala (o ratinho do depósito)
+h = bichos_motor.patch_motor(h)
 n_chamadas = h.count('desenharVida();')
 assert n_chamadas >= 1, 'desenharVida() não é chamada'
-h = h.replace('desenharVida();', 'desenharVida();hceDesenharMao();')
+h = h.replace('desenharVida();', 'desenharVida();hceDesenharMao();hceDesenharFormas();')
 # 2. antes de tudo: um perfil e uma campanha prontos, para o jogo abrir sem diálogo de boas-vindas
 SEMENTE = """<script>/* [editor] abre sem seleção de jogador nem diálogos */try{if(!localStorage.getItem('hc-player-profile-v1'))localStorage.setItem('hc-player-profile-v1',JSON.stringify({version:1,name:'Editor',appearanceId:'ma',biographyId:1,careerLevel:'junior'}));
 if(!localStorage.getItem('hc-computer-campaign-v1'))localStorage.setItem('hc-computer-campaign-v1',JSON.stringify({schema:1,onboarding:'ready',helenaIntroduced:true,tutorial:3,scenes:{H01:true},missions:{},notes:[],choices:{},cursor:{},asked:{},ambient:[],help:{},activeMain:null,optional:[],afinidade:{},conquistas:[]}));localStorage.setItem('hc-game-calendar-v1',JSON.stringify({elapsed:60}));localStorage.removeItem('hc-day-ended');}catch(e){}
@@ -71,6 +81,7 @@ js += chr(10) + open(os.path.join(aqui, 'editor_som.js'), encoding='utf-8').read
 js += chr(10) + open(os.path.join(aqui, 'editor_luz.js'), encoding='utf-8').read()
 js += chr(10) + open(os.path.join(aqui, 'editor_prontos.js'), encoding='utf-8').read()
 js += chr(10) + open(os.path.join(aqui, 'editor_painel.js'), encoding='utf-8').read()
+js += chr(10) + open(os.path.join(aqui, 'editor_juntar.js'), encoding='utf-8').read()
 js += chr(10) + open(os.path.join(aqui, 'editor_claude.js'), encoding='utf-8').read()
 # tabela de nomes (nomes_snake.py) vem antes da interface
 tabela = open(os.path.join(aqui, 'nomes_snake_tabela.json'), encoding='utf-8').read()
