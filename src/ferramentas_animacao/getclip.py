@@ -2,6 +2,7 @@ import re,sys,json,base64,gzip,array
 mods=open(sys.argv[1],encoding='utf-8').read(); html=open(sys.argv[2],encoding='utf-8').read()
 npc=sys.argv[3]; out=sys.argv[4]
 m=dict(re.findall(r'"/game/npcs/'+npc+r'/([^"]+)":\("data:[^;]+;base64,"\+hcDado\("([0-9a-f]+)"\)\)',mods))
+m.update(re.findall(r'"/game/npcs/'+npc+r'/([^"]+)":\["[^"]+","([0-9a-f]+)"\]',mods))   # formato novo (hcFilesSrc)
 print(sorted(m))
 import os; os.makedirs(out,exist_ok=True)
 for f,k in m.items():

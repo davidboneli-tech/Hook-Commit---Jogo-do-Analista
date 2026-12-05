@@ -63,6 +63,16 @@ body.hce .hc-campaign-rail,body.hce .hc-campaign-dialog,body.hce .hc-campaign-ca
 .hce-modo{padding:9px 16px;border-radius:14px;font-weight:900;font-size:15px;color:var(--hce-mut);background:none;display:flex;gap:7px;align-items:center}
 .hce-modo.at{background:var(--hce-navy);color:#fff}
 .hce-modo:disabled{opacity:.45;cursor:default}
+/* [v45] passeio */
+#hce-vd-esq{overflow-y:auto;overscroll-behavior:contain}#hce-vd-esq>*{flex-shrink:0}#hce-vd-esq .hce-vd-dests{overflow:visible}   /* a coluna da Vida rola (o fim da lista ficava cortado) */
+.hce-vd-pasrow{cursor:pointer}.hce-vd-pasrow.at{outline:2px solid #e6ad2a;border-radius:10px}
+.hce-vd-pas{margin-top:10px}
+ol.hce-vd-pasl{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:4px;counter-reset:p}
+ol.hce-vd-pasl li{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:10px;background:#f4efe6;counter-increment:p}
+ol.hce-vd-pasl li::before{content:counter(p);font-weight:900;color:#c9921c;min-width:14px}ol.hce-vd-pasl li.fim::before{content:'↩'}
+ol.hce-vd-pasl li b{flex:1;font-size:13px}ol.hce-vd-pasl li button{border:none;background:#fff;border-radius:6px;padding:2px 7px;cursor:pointer}ol.hce-vd-pasl li button:disabled{opacity:.3;cursor:default}
+.hce-modo[data-modo="equipe"]{display:none!important}   /* [v44] a Equipe abre de dentro da Vida (🪑 na mesa) */
+.hce-volta-vida{width:100%;margin-bottom:10px}.hce-vd-mesa{width:100%;margin:2px 0 12px}
 .hce-dica{margin-left:auto;font-size:13px;color:var(--hce-mut);font-weight:700;background:#fdf6e2;border-radius:12px;padding:8px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
 /* barra flutuante ao lado do objeto escolhido */
 .hce-flut{position:fixed;z-index:60;display:flex;gap:5px;background:#fff;border-radius:15px;padding:5px;box-shadow:0 10px 24px rgba(0,0,0,.18);transform:translate(-50%,-115%)}
@@ -252,6 +262,9 @@ body:not(.hce-m-equipe) .hce-eq-embed{display:none!important}
 /* ✨ Claude dentro do editor */
 .hce-claude{position:fixed;right:12px;top:calc(var(--hce-t) + 10px);width:min(380px,40vw);bottom:calc(var(--hce-b) + 10px);z-index:80;background:#fff;border-radius:18px;box-shadow:0 18px 44px rgba(31,45,61,.3);display:flex;flex-direction:column;font-family:Nunito,sans-serif;overflow:hidden;border:2px solid #f3d6ca}
 .hce-claude[hidden]{display:none!important}
+.hce-claude{box-sizing:border-box;resize:both;min-width:260px;min-height:220px;max-width:calc(100vw - 8px);max-height:calc(100vh - 8px)}   /* caixa flutuante: arrasta pela faixa, canto muda o tamanho */
+.hce-cl-topo{cursor:move;user-select:none;touch-action:none}.hce-cl-topo .hce-bt{cursor:pointer}
+.hce-claude.arrastando{opacity:.92;box-shadow:0 24px 56px rgba(31,45,61,.38)}
 .hce-cl-topo{display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(135deg,#d97757,#c15f3c);color:#fff}.hce-cl-topo b{font-size:16px}.hce-cl-topo .hce-sub{color:#fde9e0;flex:1}.hce-cl-topo .hce-bt{padding:4px 10px}
 .hce-cl-msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#fbf8f1}
 .hce-cl-m{max-width:88%;padding:9px 12px;border-radius:14px;font:700 13px/1.4 Nunito,sans-serif;white-space:pre-wrap}

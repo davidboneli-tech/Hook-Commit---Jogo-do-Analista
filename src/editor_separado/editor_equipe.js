@@ -45,17 +45,19 @@
  window.hceLugar=()=>botao('lugar');window.hceLugarAtivo=()=>lugarAtivo;window.hceEquipeNome=()=>sel?mostra(sel):'';   /* v30: o cartão Lugar foi para a Posição (editor_painel.js) */
  const mostra=n=>NOME[n]||n;
  const npc=()=>ed()?.npcsLista?.().find(n=>n.name===sel);
+ window.hceAbrirMesa=nome=>{window.hceModo('equipe');if(nome)escolher(nome);};   /* [v44] a Equipe é aberta de dentro da Vida */
  function trocar(m){modo=m;document.body.classList.toggle('hce-m-equipe',m==='equipe');
-  for(const b of document.querySelectorAll('.hce-modo'))b.classList.toggle('at',b.dataset.modo===m);
+  for(const b of document.querySelectorAll('.hce-modo'))b.classList.toggle('at',b.dataset.modo===m||(m==='equipe'&&b.dataset.modo==='vida'));
   if(m!=='cenario'){try{ed().state.sel=null;}catch{}}
   const d=$('#hce-dica');if(d)d.textContent=m==='equipe'?'💡 Escolha uma pessoa, uma animação e veja na hora · "Só esta pessoa" esconde os outros':'💡 Clique num objeto para mexer · arraste para mover · Shift solta da grade · Ctrl+Z desfaz';
   if(m==='equipe'){const E=ed();E.state.sel=null;desenharEsq();if(!sel){const l=E.npcsLista();if(l.length)escolher(l[0].name);}else{aplicarAnim();desenharDir();}}
   else{root().hceAnim=null;root().hceSolo=null;root().hceMao=null;lugarAtivo=false;}
  }
  function desenharEsq(){const E=ed(),box=$('#hce-eq-esq'),lista=E.npcsLista();
-  box.innerHTML=`<div class="hce-tit">🧑‍💼 Equipe <span class="hce-sub" style="margin-left:auto">${lista.length} pessoas</span></div>
+  box.innerHTML=`<button class="hce-bt cinza hce-volta-vida" data-e2="vida">← Voltar para a Vida</button><div class="hce-tit">🪑 Na mesa <span class="hce-sub" style="margin-left:auto">${lista.length} pessoas</span></div>
    <div class="hce-eq-lista">${lista.map(n=>`<button class="hce-np ${n.name===sel?'at':''}" data-np="${esc(n.name)}">${retrato(n.name)?`<img alt="" src="${retrato(n.name)}">`:'<span class="hce-np-sem">'+esc(mostra(n.name)[0])+'</span>'}<span><b>${esc(mostra(n.name))}</b><small>${esc(CARGO[n.name]||'')} · ${(n.floor||0)?'2º andar':'térreo'}</small></span>${root().hceSolo&&root().hceSolo!==n.name?'<em title="escondido">🙈</em>':'<em>👁</em>'}</button>`).join('')}</div>`;
   box.querySelectorAll('[data-np]').forEach(b=>b.onclick=()=>escolher(b.dataset.np));
+  const bv=box.querySelector('[data-e2="vida"]');if(bv)bv.onclick=()=>{window.hceVidaPessoa?.(sel);window.hceModo('vida');};
  }
  function escolher(nome){sel=nome;lugarAtivo=false;const E=ed(),n=npc();if(!n)return;
   try{const s=document.getElementById('hc-npc-select');if(s&&s.value!==nome&&[...s.options].some(o=>o.value===nome)){s.value=nome;s.dispatchEvent(new Event('change',{bubbles:true}));}}catch{}   /* [pacote] o painel antigo segue a pessoa escolhida */

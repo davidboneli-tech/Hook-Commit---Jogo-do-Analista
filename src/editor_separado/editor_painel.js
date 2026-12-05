@@ -211,7 +211,7 @@
    let b=fe.querySelector('.hce-mudar-lugar');if(!b&&window.hceLugar){b=document.createElement('button');b.type='button';b.className='hce-mudar-lugar';b.style.gridColumn='1/-1';b.onclick=()=>window.hceLugar();(lg||fe.firstChild).after(b);}
    if(b){const at=!!window.hceLugarAtivo?.(),tx=at?'👆 Agora clique no chão…':'📍 Mudar lugar (clique no chão)';if(b.textContent!==tx)b.textContent=tx;b.style.background=at?'#F2D58E':'';}
    const sm=[...fe.querySelectorAll(':scope>small')].find(x=>!x.id),txt='Altura 0 = no chão. Clique em Aplicar posição para valer.';if(sm&&sm.textContent!==txt)sm.textContent=txt;}
-  const ui=doca.querySelector('#hc-route-editor');
+  const ui=doca.querySelector('#hc-route-editor');esconde(ui);   /* v34: o Trajeto só andava no editor, nunca no jogo; quem faz o NPC andar é a aba Vida (pedido do David, 05/12) */
   if(ui){const fix=()=>{const nm=(window.hceEquipeNome?.()||'').trim(),lg=ui.querySelector('legend'),t='🚶 Trajeto'+(nm?' de '+nm:'');if(lg&&lg.textContent!==t)lg.textContent=t;
     const nt=ui.querySelector('[data-route="notice"]');if(nt&&/Clips disponíveis/.test(nt.textContent)){const v=nt.textContent.replace(/^Clips disponíveis:[^.]*\.\s*/,'');if(v!==nt.textContent)nt.textContent=v;}};
    fix();if(!ui.dataset.hce30){ui.dataset.hce30='1';new MutationObserver(fix).observe(ui,{childList:true,subtree:true,characterData:true});

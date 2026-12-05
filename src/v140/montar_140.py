@@ -68,6 +68,9 @@ if os.path.isdir(anim):
 # 2d. animação "procurar" dos seis players júnior (anim_player/<player>/), para a gaveta de baixo do arquivo de aço
 import player_procurar_140
 h = player_procurar_140.aplicar(h)
+import gestos_140
+h = gestos_140.aplicar(h)   # 05/12: concordar, feliz, olhar (Gestures Pack) para a aba Vida e as conversas
+h = gestos_140.aplicar(h, 'anim_sofa')   # 05/12: sentar e levantar do sofá de verdade (Stand To Sit / Sit To Stand)
 
 # 3. parte B: dados do editor
 if dados_editor:
@@ -83,6 +86,10 @@ if dados_editor:
     h = maos_140.aplicar(h, dados_editor)   # 04/12: objeto na mão (equipe/maos → maos.json): celular da Helena, caneta da Bianca
     import fotos_140
     h = fotos_140.aplicar(h, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fotos_retratos'))   # 04/12: fotos nos porta-retratos (5f.1)
+
+# depois dos dados do editor: o trecho da cadeira entra no meio da âncora do catálogo .glb (editor_dados)
+import cadeira_140
+h = cadeira_140.aplicar(h); print('mesa antiga sem a cadeira')   # 05/12: sala dos servidores
 
 open(dst, 'w', encoding='utf-8', newline='').write(h)
 shutil.rmtree(tmp, ignore_errors=True)

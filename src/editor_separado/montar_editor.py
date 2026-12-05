@@ -55,7 +55,7 @@ h = luz_motor.patch_motor(h)
 h = luz_motor.patch_editor(h)
 sys.path.insert(0, os.path.join(aqui, '..', 'v140'))
 import cargo_motor   # [1.4.0] peças por cargo (vista Hoje / Pleno / Sênior)
-h = cargo_motor.patch_motor(h)
+if 'root.hcCargo=' not in h: h = cargo_motor.patch_motor(h)   # a base t131c já vem com o cargo
 import embutidos_motor   # 30/11: sem mouse embutido (Helena, Marcos) e sem o livro verde do Sérgio
 h = embutidos_motor.patch_motor(h)
 import bichos_motor   # 01/12: objetos que andam pela sala (o ratinho do depósito)

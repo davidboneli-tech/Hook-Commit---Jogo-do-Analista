@@ -79,7 +79,7 @@
   const guarda=()=>{esconder();try{const E2=ed();if(E2&&!E2.state.on){E2.setEdit(true);ultimo='';}}catch{}try{for(const m of globalThis.hcPausa?.ativos?.()||[])hcPausa.liberar(m);}catch{}};
   guarda();setInterval(guarda,800);
   const topo=document.createElement('div');topo.className='hce hce-topo';
-  topo.innerHTML=`<div class="hce-marca"><img alt="" src="${esc(window.__hceLogo||'')}">Editor<small>Hook &amp; Commit</small><span class="hce-selo" title="Versão do editor de cenário (sobe um número a cada publicação)">versão 31</span></div>
+  topo.innerHTML=`<div class="hce-marca"><img alt="" src="${esc(window.__hceLogo||'')}">Editor<small>Hook &amp; Commit</small><span class="hce-selo" title="Versão do editor de cenário (sobe um número a cada publicação)">versão 45</span></div>
    <div class="hce-pil" id="hce-andar"><button data-andar="0" class="at">🏢 Térreo</button><button data-andar="1">⬆ 2º andar</button></div>
    <div class="hce-pil" title="Chave da sala do sênior: chega na parte 4"><button class="at" disabled>🪑 Sala de hoje</button><button disabled>⭐ Sala do sênior</button></div>
    <div class="hce-cams">${CAMS.map(([ic,t],i)=>`<button class="hce-cam ${i?'':'at'}" data-cam="${i}" title="${esc(t)}">${ic}</button>`).join('')}<button class="hce-cam" data-zoom="-" title="Afastar">➖</button><button class="hce-cam" data-zoom="+" title="Aproximar">➕</button></div>
