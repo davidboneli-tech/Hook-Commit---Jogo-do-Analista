@@ -81,6 +81,9 @@ for n, p in enumerate(pacotes, 1):
     nome = 'p%02d.js' % n
     open(os.path.join(saida, 'dados', nome), 'w', encoding='ascii', newline='').write('__hcP(' + json.dumps(p, separators=(',', ':')) + ');')
     tags.append('<script src="dados/%s"></script>' % nome)
+# [1.4.1] itens 4/20: depois de lidos, as etiquetas dos pacotes saem da página. Com elas, o navegador guardava
+# o texto dos 8 pacotes (~150 MB) até fechar o jogo; sem elas, vira cache que ele mesmo descarta (medido: -57 MB na hora).
+tags.append('<script>document.querySelectorAll(\'script[src^="dados/p"]\').forEach(s=>s.remove());</script>')
 h = h[:ini] + '\n'.join(tags) + '\n' + h[fim:]
 open(os.path.join(saida, 'index.html'), 'w', encoding='utf-8', newline='').write(h)
 tot = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(saida) for f in fs)

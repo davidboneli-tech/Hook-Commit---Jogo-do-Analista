@@ -1,0 +1,7 @@
+Pente fino (10/12/2026) — ferramentas do levantamento em 01_documentacao/pente_fino_codigo_1.4.1.md
+Ordem: numa pasta temporária, com a build 1.4.0 arquivo único:
+  python.exe -I extrair.py <build.html> hc      (camadas em hc/)
+  python.exe -I -X utf8 blocos.py > blocos.out  (blocos da página de fora)
+  depois monte corpus/ (só código, linhas de dados cortadas) e rode mortas.py, grafo.py, css.py, sombra.py, med.py;
+  dados.py <build.html> confere blocos de dados repetidos/sem uso.
+Só leitura: nenhum script altera a build. Apague hc/ e corpus/ no final.

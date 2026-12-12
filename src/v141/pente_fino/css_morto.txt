@@ -1,0 +1,139 @@
+  280 est__00_style                  .shortcut
+  181 est__00_style                  .mark
+  154 est__00_style                  .mission .mission-art
+  153 est__00_style                  .topbar
+  139 est__00_style                  .shortcut:hover
+  124 est__00_style                  .shortcut .tileicon,.shortcut:nth-child(n) .tileicon
+  124 est__00_style                  .filetable .filetype
+  118 est__00_style                  .mission-label span:last-child
+  112 est__00_style                  .shortcut:nth-child(2)
+  112 est__00_style                  .shortcut:nth-child(3)
+  112 est__00_style                  .shortcut:nth-child(4)
+   93 est__00_style                  .topbrand .system
+   85 est__00_style                  .shortcut .tileicon svg
+   80 est__00_style                  .panelhead
+   77 est__00_style                  .dashboard
+   72 est__00_style                  .mission-label
+   68 est__00_style                  .filetable th
+   67 est__00_style                  .mission-art svg
+   67 est__00_style                  .shortcut .tileicon,.shortcut .tileicon svg
+   67 est__00_style                  .shortcut .tileicon,.shortcut .tileicon svg
+   67 est__00_style                  .shortcut .tileicon,.shortcut .tileicon svg
+   66 est__00_style                  .mission .mission-art
+   66 est__00_style                  .mission .mission-art
+   65 est__00_style                  .filetable th,.filetable td
+   64 est__00_style                  .mission .mission-art
+   60 est__00_style                  .shortcut small
+   59 est__00_style                  .panelhead h2
+   57 est__00_style                  .shortcut b
+   56 est__00_style                  .shortcuts
+   56 est__00_style                  .shortcuts
+   54 est__00_style                  .mission .mission-art
+   53 est__00_style                  .filetable tr[data-file]:hover td
+   52 est__00_style                  .notify-dot
+   52 est__00_style                  .shortcut
+   51 est__00_style                  .filetable td
+   51 est__00_style                  .filetable td
+   49 est__00_style                  .filetable td
+   46 est__00_style                  .navlabel
+   46 est__00_style                  .filetable td:not(:first-child)
+   45 est__00_style                  .shortcut small
+   44 est__00_style                  .shortcut
+   44 est__00_style                  .shortcut
+   43 est__00_style                  .shortcut .tileicon
+   43 est__00_style                  .shortcut .tileicon
+   43 est__00_style                  .shortcut:active
+   41 est__00_style                  .shortcuts
+   36 est__00_style                  .shortcut
+   36 est__00_style                  .shortcut
+   35 est__00_style                  .topright .connection
+   34 est__00_style                  .topright
+   34 est__00_style                  .filetable .optional
+   34 est__00_style                  .topbrand strong
+   32 est__00_style                  .filetable th
+   31 est__00_style                  .shortcut small
+   31 est__00_style                  .shortcut small
+   31 est__00_style                  .topbrand .system
+   31 est__00_style                  .shortcut small
+   30 est__00_style                  .shortcut .arrow
+   30 est__00_style                  .shortcut .arrow
+   30 est__00_style                  .shortcut small
+   29 est__00_style                  .shortcut small
+   29 est__00_style                  .mission-label
+   28 est__00_style                  .shortcut
+   27 est__00_style                  .filetable td
+   27 est__00_style                  .shortcut
+   27 est__00_style                  .shortcut b
+   27 est__00_style                  .shortcut b
+   27 est__00_style                  .shortcut b
+   24 est__00_style                  .panelhead
+   24 est__00_style                  .topright
+   23 est__00_style                  .shortcut
+   23 est__00_style                  .topbar
+   21 est__00_style                  .shortcuts
+   20 est__00_style                  .topbar
+   20 est__00_style                  .shortcuts
+   20 est__00_style                  .topbar
+   19 est__00_style                  .shortcuts
+   19 est__00_style                  .shortcuts
+  214 est__03_style                  .workstation .mark
+  142 est__03_style                  .workstation .topbar
+  126 est__03_style                  .workstation .mission .mission-art
+  102 est__03_style                  .workstation .topbrand strong
+   98 est__03_style                  .workstation .mission-label span:last-child
+   93 est__03_style                  .workstation .shortcut .tileicon,.workstation .shortcut .tileicon svg
+   68 est__03_style                  .workstation .mission .mission-art
+   59 est__03_style                  .workstation .mission-label
+   59 est__03_style                  .mission-art img
+   59 est__03_style                  .workstation .mission .mission-art
+   58 est__03_style                  .workstation .panelhead h2
+   57 est__03_style                  .workstation .shortcut
+   56 est__03_style                  .workstation .shortcut b
+   55 est__03_style                  .workstation .navlabel
+   45 est__03_style                  .workstation .mission .mission-art
+   43 est__03_style                  .workstation .shortcut small
+   40 est__03_style                  .workstation .shortcut
+   36 est__03_style                  .workstation .topbar
+  200 est__05_style                  .zap-home
+  132 est__05_style                  .zap-draft
+   74 est__05_style                  .zap-home small
+   51 est__05_style                  .zap-home>svg
+   46 est__05_style                  .zap-home strong
+   38 est__05_style                  .zap-home .zap-count
+   31 est__05_style                  .zap-home small
+   23 est__05_style                  .zap-home
+  161 est__15_stylehcdeskv120        body.workstation .game-level
+  156 est__15_stylehcdeskv120        body.workstation .mobile-nav button
+  155 est__15_stylehcdeskv120        body.workstation .mark
+  151 est__15_stylehcdeskv120        body.workstation .shortcut
+  143 est__15_stylehcdeskv120        .shortcut:nth-child(2)
+  134 est__15_stylehcdeskv120        body.workstation .game-mission-path span.current
+  128 est__15_stylehcdeskv120        body.workstation .mobile-nav button.active
+  104 est__15_stylehcdeskv120        body.workstation .game-playerbar
+  101 est__15_stylehcdeskv120        body.workstation .mobile-nav
+  100 est__15_stylehcdeskv120        body.workstation .panelhead
+   81 est__15_stylehcdeskv120        body.workstation .filetable tr[data-file]:hover td
+   66 est__15_stylehcdeskv120        body.workstation .game-mission-path span
+   64 est__15_stylehcdeskv120        .shortcut:nth-child(4) .tileicon
+   63 est__15_stylehcdeskv120        body.workstation .game-mission-path i
+   63 est__15_stylehcdeskv120        body.workstation .filetable td
+   61 est__15_stylehcdeskv120        body.workstation .filetable th
+   57 est__15_stylehcdeskv120        body.workstation .mission-label
+   56 est__15_stylehcdeskv120        body.workstation .game-score b
+   56 est__15_stylehcdeskv120        body.workstation .panelhead h2
+   52 est__15_stylehcdeskv120        body.workstation .navlabel
+   80 fora__b1834                    .hc-start-brand
+   30 fora__b1834                    .hc-start-brand
+   69 fora__b1835                    .hc-save-dialog .hc-restart-confirm
+  218 fora__b1837                    .hc-player-welcome .hc-player-welcome-portrait
+  201 fora__b1839                    .hc-conquest
+   40 fora__b1839                    .hc-conquest
+  104 fora__b1843                    #hc-integrated .hc-color-row input[type=color]
+   87 fora__b1843                    #hc-integrated .hc-npc-appearance legend
+   85 fora__b1843                    #hc-integrated .hc-color-fields
+   76 fora__b1843                    #hc-integrated .hc-color-row input[type=checkbox]
+   71 fora__b1843                    #hc-integrated .hc-color-row
+   42 fora__b1843                    #hc-integrated .hc-wide
+   83 fora__b1846                    #hc-integrated .hc-hud
+  141 fora__b1863                    #hc-integrated .hc-nav .hc-coffee-test
+   76 fora__b1863                    #hc-integrated .hc-coffee-note
