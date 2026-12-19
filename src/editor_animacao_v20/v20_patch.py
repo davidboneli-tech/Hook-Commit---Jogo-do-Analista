@@ -387,10 +387,12 @@ from v20_etapa3 import aplica_etapa3
 aplica_etapa3(troca)
 from v20_etapa4 import aplica_etapa4
 aplica_etapa4(troca)
+from v21_atravessa_objeto import aplica_v21
+aplica_v21(troca)
 
 if TESTE:
     troca("<title>Editor de animação</title>", "<title>Editor de animação · teste</title>")
-    troca("<span class=\"selo\">versão 20</span>", "<span class=\"selo teste\" title=\"O que você salvar aqui não muda o editor oficial\">🧪 TESTE · versão 20</span>")
+    troca("<span class=\"selo\">versão 21</span>", "<span class=\"selo teste\" title=\"O que você salvar aqui não muda o editor oficial\">🧪 TESTE · versão 21</span>")
 
 open(dst, 'w', encoding='utf-8').write(h)
 print('ok', len(h))
