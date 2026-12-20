@@ -39,4 +39,4 @@ A primeira medida usava a distância até a face de cima, e o encosto da cadeira
 ## Onde está
 
 - **Página de teste** (Caio e Bianca), atualizada em 19/12: https://claude.ai/artifact/AV65HtPgCsppWbPNzqrpPd
-- **Editor oficial:** continua na v20 até o David dar o OK.
+- **Editor oficial: v21 desde 19/12** (OK do David: "Pode passar"). https://claude.ai/artifact/4Zmgnq8wS1oC4NF3GjUA6W, versão viva `1797727432-e6d2`. Só o index.html mudou; o index da v20 ficou guardado em `14_backups/2026-12-19/editor_animacao_v20_index.html`.
