@@ -97,5 +97,10 @@ root.hceVida={TIPOS:VIDA_TIPOS,FIXOS:VIDA_FIXOS,PERFIS:VIDA_PERFIS,MOVEIS:VIDA_M
  debug(nome){const v=VIDA.ativos.get(nome);if(!v)return null;const w=v.w;return {k:v.k,t:+v.t.toFixed(1),anchor:{x:+w.anchor.x.toFixed(2),z:+w.anchor.z.toFixed(2)},path:w.path.length,speed:+(w.speed||0).toFixed(2),blocked:+(w.blocked||0).toFixed(1),failed:!!w.failed,goal:w.goal,max:w.max,alvo:v.alvo,para:v.passos[v.k]?.para?{x:+v.passos[v.k].para.x.toFixed(2),z:+v.passos[v.k].para.z.toFixed(2)}:null};},
  livre:(x,z)=>{try{return free(x,z,'office');}catch{return true;}}};
 """
+    # [v47] lugar da conversa: o jogo ignora pontos a 3 m ou mais da pessoa; o editor agora avisa e não deixa marcar
+    h = _troca(h, "' (quadrado amarelo no chão)':'Sem ponto marcado: o jogo escolhe um lugar livre na sala do NPC.';}",
+               "' (quadrado amarelo no chão)'+(Math.hypot(n.pontoConversa.x-n.placement.x,n.pontoConversa.z-n.placement.z)<3?'':' ⚠️ Longe demais: passa de 3 metros e o jogo ignora. Marque de novo, mais perto.'):'Sem ponto marcado: o jogo escolhe um lugar livre na sala do NPC.';}", 'v47 conversa 1')
+    h = _troca(h, '  n.pontoConversa={x:+q.x.toFixed(3),z:+q.z.toFixed(3)};marcandoConversa=false;',
+               "  {const dc=Math.hypot(q.x-n.placement.x,q.z-n.placement.z);if(dc>=3){flash('Longe demais: '+dc.toFixed(1).replace('.',',')+' m. Escolha um ponto a menos de 3 metros da pessoa.');return;}}   /* [v47] o jogo ignora pontos a 3 m ou mais */\n  n.pontoConversa={x:+q.x.toFixed(3),z:+q.z.toFixed(3)};marcandoConversa=false;", 'v47 conversa 2')
     k = h.index('function desenharVida(){')
     return h[:k] + EXP + h[k:]

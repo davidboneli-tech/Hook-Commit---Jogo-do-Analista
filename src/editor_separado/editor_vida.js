@@ -27,7 +27,7 @@
  const HISTORIA={Arnaldo:'No dia 15, depois do "Sr. Otávio nunca vem", passa a manhã na sala de reunião 3. Depois da H26 mexe no arquivo do almoxarifado; depois do arco da luz verde vai ao servidor; depois da página de 1995, ao armário da sala.',
   'Patrícia':'Depois da H26 vai mais ao arquivo do almoxarifado.',Diego:'Depois do arco da luz verde vai mais à sala do servidor.'};
 
- let modo='cenario',sel=null,lugares=[],lugarSel=null,passoSel=0,andarVisto=-1,soDela=true,novoTipo=null,teste=null,passeioEd=null,montado=false,carregou=false;
+ let modo='cenario',sel=null,lugares=[],lugarSel=null,passoSel=0,andarVisto=-1,soDela=true,novoTipo=null,teste=null,passeioEd=null,pontoConv=null,montado=false,carregou=false;
  const aj=()=>(root().hcVidaAjustes??={moveis:{}}).moveis;
 
  function esperar(){if(!document.body.classList.contains('hce')||!ed()||!V()){setTimeout(esperar,700);return;}montar();}
@@ -46,6 +46,7 @@
   /* no modo Vida o clique esquerdo no escritório não mexe nos móveis (só põe o lugar novo, se for o caso) */
   const cv=root().querySelector('canvas');
   cv.addEventListener('pointerdown',e=>{if(modo!=='vida'||e.button!==0)return;e.stopImmediatePropagation();e.preventDefault();
+   if(pontoConv!=null){const g=ed().pontoNoChao(e.clientX,e.clientY),en=V().PERFIS[sel]?.[pontoConv];if(g&&en){en[2]={x:+g.x.toFixed(3),z:+g.z.toFixed(3),andar:V().andarAtual()};sujo();aviso('📌 Pronto: '+mostra(sel)+' vai parar aqui para conversar com '+colNome(en[0])+'. Dá para arrastar a bolinha 💬.');}pontoConv=null;desenharEsq();return;}   /* [v46] ponto da conversa */
    if(novoTipo){const g=ed().pontoNoChao(e.clientX,e.clientY);if(g)criarLugar(novoTipo,g);novoTipo=null;desenharDir();return;}
    lugarSel=null;desenharDir();desenharRotina();},true);
   carregar().finally(()=>requestAnimationFrame(quadro));
@@ -57,27 +58,31 @@
    const d=$('#hce-dica');if(d)d.dataset.velho=d.textContent;
    if(!sel){const l=ed().npcsLista().filter(n=>n.name!=='Diarista');sel=l[0]?.name||null;}
    recalcular();desenharEsq();desenharDir();desenharRotina();}
-  else{pararTeste();novoTipo=null;const R=root();if(R){R.hceBoneco=null;R.hcRedesenhar=true;}}
+  else{pararTeste();novoTipo=null;pontoConv=null;const R=root();if(R){R.hceBoneco=null;R.hcRedesenhar=true;}}
  }
  function recalcular(){try{andarVisto=V().andarAtual();lugares=V().lugares(andarVisto);}catch{lugares=[];}
   if(lugarSel){const k=chave(lugarSel);lugarSel=lugares.find(l=>chave(l)===k)||null;}}
  const chave=l=>l._k!=null?'f'+l._k:'m'+(l.nome||'')+'|'+l.tipo;
 
  /* ---------- esquerda: quem e para onde vai ---------- */
+ /* [v46] nome curto do colega (a linha cortava "Conversar com a ...") */
+ function colNome(d){const n=String(d).slice(7);return n==='Secretária'?'Lúcia':mostra(n);}
  function destinoRot(d){if(d.startsWith('colega:')){const n=d.slice(7);return ['💬','Conversar com '+(n==='Secretária'?'a Lúcia':/^(Renata|Helena|Patrícia|Tereza)$/.test(n)?'a '+n:'o '+mostra(n))];}
   const [ti,f]=d.split('@'),[t,id]=ti.split(':'),[ic,nm]=tipoDe(t);return [ic,nm+(id?' ('+id.replace(/_/g,' ')+')':'')+(f==='0'?' · térreo':f==='1'?' · 2º andar':'')];}
  function desenharEsq(){const box=$('#hce-vd-esq');if(!box)return;const lista=ed().npcsLista().filter(n=>n.name!=='Diarista');
   const P=V().PERFIS,perf=P[sel]||[];
   box.innerHTML=`<div class="hce-tit">👥 Quem</div>
    <div class="hce-vd-gente">${lista.map(n=>`<button class="hce-vd-av ${n.name===sel?'at':''}" data-np="${esc(n.name)}">${retrato(n.name)?`<img alt="" src="${retrato(n.name)}">`:`<i>${esc(mostra(n.name).slice(0,2).toUpperCase())}</i>`}<span>${esc(mostra(n.name))}</span></button>`).join('')}</div>
-   <button class="hce-bt cinza hce-vd-mesa" data-v="mesa" title="Lugar na mesa, direção, animação de quando está parada e objeto na mão">🪑 ${esc(mostra(sel))} na mesa</button>
+   <button class="hce-bt cinza hce-vd-mesa" data-v="mesa" title="Lugar na mesa, direção, animação de quando está parada e objeto na mão">📍 Mudar ${esc(mostra(sel))} de lugar</button>
    <div class="hce-tit">🧭 Para onde ${ela(sel)} vai</div><div class="hce-sub" style="margin-top:-6px">Clique nas bolinhas: mais bolinhas, mais vezes.</div>
-   <div class="hce-vd-dests">${perf.map(([d,p],i)=>{const pas=String(d).startsWith('passeio'),[ic,nm]=pas?pasRot(perf[i]):destinoRot(d),q=Math.min(3,p);return `<div class="hce-vd-dest${pas?' hce-vd-pasrow'+(i===passeioEd?' at':''):''}" ${pas?'data-pas="'+i+'" title="Clique para editar o passeio"':''}><span>${ic}</span><b>${esc(nm)}</b><span class="hce-vd-dots">${[1,2,3].map(k=>`<u class="${k<=q?'on':''}" data-peso="${i}:${k}" title="${['às vezes','bastante','sempre'][k-1]}"></u>`).join('')}</span><button class="hce-vd-x" data-tira="${i}" title="Tirar">✕</button></div>`;}).join('')||'<div class="hce-vazio">Nenhum destino ainda</div>'}</div>
+   <div class="hce-vd-dests">${perf.map(([d,p],i)=>{const pas=String(d).startsWith('passeio'),col=!pas&&String(d).startsWith('colega:'),pt=col&&perf[i][2]&&!Array.isArray(perf[i][2])?perf[i][2]:null,[ic,nm]=pas?pasRot(perf[i]):destinoRot(d),q=Math.min(3,p);return `<div class="hce-vd-dest${pas?' hce-vd-pasrow'+(i===passeioEd?' at':''):''}" ${pas?'data-pas="'+i+'" title="Clique para editar o passeio"':''}><span>${ic}</span><b title="${esc(nm)}">${esc(col?'Com '+colNome(d):nm)}</b>${col?`<button class="hce-vd-cpt${pt?' on':''}${pontoConv===i?' esc':''}" data-cpt="${i}" title="${pontoConv===i?'Agora clique no chão do escritório':pt?'Ponto da conversa escolhido. Clique para escolher outro':'Escolher onde '+esc(mostra(sel))+' para para conversar (sem ponto: escolhe sozinha perto da mesa)'}">${pontoConv===i?'👆':pt?'📌':'📍'}</button>${pt?`<button class="hce-vd-x" data-cauto="${i}" title="Voltar ao automático">↺</button>`:''}`:''}<span class="hce-vd-dots">${[1,2,3].map(k=>`<u class="${k<=q?'on':''}" data-peso="${i}:${k}" title="${['às vezes','bastante','sempre'][k-1]}"></u>`).join('')}</span><button class="hce-vd-x" data-tira="${i}" title="Tirar">✕</button></div>`;}).join('')||'<div class="hce-vazio">Nenhum destino ainda</div>'}</div>
    <div class="hce-linha"><button class="hce-bt cinza" data-v="novoDest">➕ Novo destino</button><button class="hce-bt cinza" data-v="novoPas" title="Várias bolinhas em sequência e depois a mesa">🔗 Novo passeio</button></div><div id="hce-vd-novo"></div>${pasHtml(perf)}`;
   const bm=box.querySelector('[data-v="mesa"]');if(bm)bm.onclick=()=>window.hceAbrirMesa?.(sel);   /* [v44] a Equipe mora dentro da Vida */
-  box.querySelectorAll('[data-np]').forEach(b=>b.onclick=()=>{sel=b.dataset.np;passeioEd=null;pararTeste();desenharEsq();desenharDir();desenharRotina();});
+  box.querySelectorAll('[data-np]').forEach(b=>b.onclick=()=>{sel=b.dataset.np;passeioEd=null;pontoConv=null;pararTeste();desenharEsq();desenharDir();desenharRotina();});
   box.querySelectorAll('[data-peso]').forEach(u=>u.onclick=()=>{const [i,k]=u.dataset.peso.split(':').map(Number);perf[i][1]=k;desenharEsq();sujo();});
-  box.querySelectorAll('[data-tira]').forEach(b=>b.onclick=()=>{perf.splice(+b.dataset.tira,1);passeioEd=null;desenharEsq();sujo();});
+  box.querySelectorAll('[data-tira]').forEach(b=>b.onclick=()=>{perf.splice(+b.dataset.tira,1);passeioEd=null;pontoConv=null;desenharEsq();sujo();});
+  box.querySelectorAll('[data-cpt]').forEach(b=>b.onclick=()=>{const i=+b.dataset.cpt;pontoConv=pontoConv===i?null:i;lugarSel=null;novoTipo=null;desenharEsq();desenharDir();if(pontoConv!=null)aviso('👆 Clique no chão onde '+mostra(sel)+' vai parar para conversar com '+colNome(perf[i][0])+'. Se o colega fica no outro andar, troque de andar antes.');});
+  box.querySelectorAll('[data-cauto]').forEach(b=>b.onclick=()=>{const e=perf[+b.dataset.cauto];if(e)e.length=2;desenharEsq();sujo();aviso('↺ Automático: '+mostra(sel)+' escolhe sozinha um lado livre perto da mesa do colega.');});
   box.querySelector('[data-v="novoDest"]').onclick=novoDestino;
   ligarPas(box,perf);
  }
@@ -133,6 +138,10 @@
    const p=proj(l.x,l.z),x=p.x+r.left-br.left,y=p.y+r.top-br.top,fora=x<10||y<30||x>br.width-10||y>br.height+10;
    el.style.display=fora?'none':'';el.style.left=x+'px';el.style.top=y+'px';
    el.classList.toggle('sel',!!(lugarSel&&chave(lugarSel)===k));el.classList.toggle('apag',!!(passeioEd==null&&soDela&&((!dela.has(l.tipo)&&!(l.tipo==='servidor_botao'&&dela.has('servidor')))||(l.quem?.length&&!l.quem.includes(sel)))));}   /* v37: !! — toggle com undefined inverte a cada quadro (as bolinhas piscavam) */
+  /* [v46] bolinha 💬 nos pontos de conversa escolhidos (só da pessoa da lista) */
+  (V().PERFIS[sel]||[]).forEach(en=>{const pt=en[2];if(!String(en[0]).startsWith('colega:')||!pt||Array.isArray(pt)||(pt.andar!=null&&pt.andar!==andarVisto))return;const k='conv|'+sel+'|'+en[0];vivos.add(k);let el=box.querySelector(`[data-k="${CSS.escape(k)}"]`);
+   if(!el){el=document.createElement('div');el.className='hce-vd-pino';el.dataset.k=k;el.innerHTML=`<span style="background:#8a63d2"><em>💬</em></span><small>${esc(colNome(en[0]))}</small>`;el.title='Aqui '+mostra(sel)+' para para conversar com '+colNome(en[0])+'. Arraste para mudar.';box.append(el);ligarConv(el,en);}
+   const p=proj(pt.x,pt.z),x=p.x+r.left-br.left,y=p.y+r.top-br.top,fora=x<10||y<30||x>br.width-10||y>br.height+10;el.style.display=fora?'none':'';el.style.left=x+'px';el.style.top=y+'px';});
   box.querySelectorAll('.hce-vd-pino').forEach(el=>{if(!vivos.has(el.dataset.k))el.remove();});
   /* [v33] boneco no lugar escolhido: a pessoa da lista, de pé, olhando para onde vai ficar (no lugar da seta).
      A bolinha dourada na frente dele gira (qualquer ângulo). O desenho é feito uma vez; a cada quadro só muda a posição. */
@@ -154,6 +163,9 @@
    el.setPointerCapture(e.pointerId);let mexeu=false;const x0=e.clientX,y0=e.clientY;
    el.onpointermove=ev=>{if(!mexeu&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<5)return;mexeu=true;const g=ed().pontoNoChao(ev.clientX,ev.clientY);if(g){l.x=+g.x.toFixed(3);l.z=+g.z.toFixed(3);}};
    el.onpointerup=()=>{el.onpointermove=null;if(!mexeu&&passeioEd!=null){pasAdd(l);return;}if(mexeu){gravarLugar(l);if(!V().livre(l.x,l.z))aviso('⚠️ Esse ponto fica em cima de um móvel ou parede: a pessoa vai para o lugar livre mais perto.');}};};}
+ function ligarConv(el,en){el.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();e.stopPropagation();el.setPointerCapture(e.pointerId);let mexeu=false;const x0=e.clientX,y0=e.clientY;
+   el.onpointermove=ev=>{if(!mexeu&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<5)return;mexeu=true;const g=ed().pontoNoChao(ev.clientX,ev.clientY);if(g&&en[2]){en[2].x=+g.x.toFixed(3);en[2].z=+g.z.toFixed(3);}};
+   el.onpointerup=()=>{el.onpointermove=null;if(mexeu){sujo();if(!V().livre(en[2].x,en[2].z))aviso('⚠️ Esse ponto fica em cima de um móvel ou parede: a pessoa vai para o lugar livre mais perto.');}};};}
  function mostraGiro(){if(!lugarSel)return;const gr=((Math.round(lugarSel.ang*180/Math.PI)%360)+360)%360,b=$('#hce-vd-graus'),r=$('#hce-vd-giro');if(b)b.textContent=gr+'°';if(r&&document.activeElement!==r)r.value=gr;}
  /* v34: quem pode usar cada ponto (lista vazia = todos que têm o tipo na rotina) */
  function candidatos(l){const t=l.tipo==='servidor_botao'?'servidor':l.tipo;return ed().npcsLista().map(n=>n.name).filter(n=>n!=='Diarista'&&(V().PERFIS[n]||[]).some(([d])=>{const x=d.split('@')[0].split(':')[0];return x===l.tipo||x===t||(t==='servidor'&&x==='servidor_botao');}));}

@@ -309,3 +309,11 @@ Feita com `edit_version` na versão publicada; fonte local igual (`editor_vida.j
 - Testado: sintaxe do arquivo inteiro, a busca do som do objeto (máquina com som próprio, cafeteira sem, ponto fixo) e as barras. No editor publicado, quem confere é o David.
 - Observação: na aba Vida, "◀ Antes" e "Depois ▶" mudam a ORDEM do passo (não só navegam). Ficou como estava.
 - ✅ David conferiu as versões 30 e 31: "Ficaram boas". O pente fino do editor de cenário (partes 1 a 3) está fechado.
+
+## Versão 47 (26/12/2026): mudar a pessoa de lugar
+
+- **Defeito 1:** depois do clique no chão, os campos X e Z ficavam com o valor antigo, e "Aplicar posição" (ou − e +) levava a pessoa de volta. Consertado.
+- **Defeito 2:** ao escolher alguém do outro andar, o cartão "Lugar de ..." mexia na primeira pessoa daquele andar (dizia Eduardo e mexia no Arnaldo). Consertado e conferido com as 15 pessoas.
+- Botões à vista: na Vida, "📍 Mudar <pessoa> de lugar"; no topo do painel, o mesmo botão e "💬 Lugar da conversa com o jogador".
+- O jogo ignora lugar de conversa a 3 metros ou mais da pessoa: o editor agora não deixa marcar e avisa se o ponto salvo ficou longe.
+- **Pendente do David:** marcar de novo o lugar da conversa da Helena (no cenário salvo em 25/12 está a 12,7 m dela, por causa do defeito 2).

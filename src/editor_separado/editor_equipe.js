@@ -39,7 +39,10 @@
   /* clique no chão com "Mudar lugar" ligado: o NPC vai para lá */
   const cv=root().querySelector('canvas');
   cv.addEventListener('pointerdown',e=>{if(modo!=='equipe'||!lugarAtivo||!sel)return;e.stopImmediatePropagation();e.preventDefault();
-   const E=ed(),g=E.pontoNoChao(e.clientX,e.clientY),n=npc();if(!g||!n)return;n.placement={...n.placement,x:+g.x.toFixed(3),z:+g.z.toFixed(3)};E.salvarRascunho();lugarAtivo=false;try{E.updateStudioUi?.();}catch{}aviso('📍 '+mostra(sel)+' mudou de lugar. Ajuste a direção em "Lugar".');desenharDir();},true);
+   const E=ed(),g=E.pontoNoChao(e.clientX,e.clientY),n=npc();if(!g||!n)return;n.placement={...n.placement,x:+g.x.toFixed(3),z:+g.z.toFixed(3)};try{E.state.dirty=true;}catch{}E.salvarRascunho();lugarAtivo=false;try{E.updateStudioUi?.();}catch{}
+   /* [v47] os campos X/Z acompanham o clique; antes ficavam com o valor antigo e o "Aplicar" (ou o − e +) levava a pessoa de volta */
+   seguirPainel();
+   aviso('📍 '+mostra(sel)+' mudou de lugar. Direção e ajuste fino em "Lugar de '+mostra(sel)+'", mais abaixo. Depois, 💾 Salvar.');desenharDir();},true);
  }
  let lugarAtivo=false;
  window.hceLugar=()=>botao('lugar');window.hceLugarAtivo=()=>lugarAtivo;window.hceEquipeNome=()=>sel?mostra(sel):'';   /* v30: o cartão Lugar foi para a Posição (editor_painel.js) */
@@ -65,7 +68,11 @@
   const sup=E.cF()?.name==='superior';if(!!(n.floor||0)!==sup){root().querySelector('#hc-floor')?.click();}
   try{E.focar(n.placement.x,n.placement.y||0,n.placement.z);}catch{}
   const clips=Object.keys(E&&root().hcNpcModels.get(nome)?.meta?.clips||{});anim.clip=clips.includes('typing')?'typing':clips[0]||'idle';
+  seguirPainel();setTimeout(seguirPainel,250);
   if(root().hceSolo)root().hceSolo=nome;aplicarAnim();desenharEsq();desenharDir();}
+ /* [v47] o cartão "Lugar de ..." lista só o andar da tela: ao escolher alguém do outro andar ele ficava com a primeira pessoa de lá
+    (o cartão dizia Eduardo e mexia no Arnaldo). Chamado depois de trocar o andar e depois do clique no chão. */
+ function seguirPainel(){try{const s=document.getElementById('hc-npc-select');if(s&&sel&&[...s.options].some(o=>o.value===sel)){s.value=sel;s.dispatchEvent(new Event('change',{bubbles:true}));}}catch{}}
  function aplicarAnim(){anim.nome=sel;anim.t0=performance.now()/1000;anim.tp=0;root().hceAnim=anim;try{root().hcNpcModels.get(sel)?.carregar?.(anim.clip);}catch{}aplicarMao();}
  function cfgMao(){return (maos[sel]||{})[anim.clip]||null;}
  function aplicarMao(){const c=cfgMao();root().hceMao=c&&c.objeto?{nome:sel,...c}:null;}
@@ -78,6 +85,8 @@
   const favs=(window.hceFavoritos?.()||[]).map(id=>(E.catalog||[]).find(o=>o.id===id)).filter(Boolean);const objs=(E.catalog||[]).filter(o=>!/case|shelf|estante|prateleira|rack|cabinet/i.test(o.name)&&(!o.size||Math.max(...o.size)<.5)),   /* [pacote] só objetos de mão: "Livro" pegava a estante (David, 27/11) */achados=MAOS.map(([ic,nm,re,id])=>{const it=(id&&objs.find(o=>o.id===id))||objs.find(o=>re.test(o.name));return it?[ic,nm,it.id]:null;}).filter(Boolean);
   box.innerHTML=`<div class="hce-eq-cab">${retrato(sel)?`<img alt="" src="${retrato(sel)}">`:''}<div><div class="hce-tit">${esc(mostra(sel))}</div><div class="hce-sub">${esc(CARGO[sel]||'')} · ${(n.floor||0)?'2º andar':'térreo'} · 🔒 identidade da história</div></div></div>
    <div class="hce-linha"><button class="hce-bt ${solo?'verde':'cinza'}" data-e="solo">${solo?'👁 Só '+esc(mostra(sel))+' (ligado)':'👁 Só '+esc(mostra(sel))}</button><button class="hce-bt cinza" data-e="todos">👥 Com todos</button></div>
+   <button class="hce-bt" data-e="lugar" style="margin-top:8px${lugarAtivo?';background:#F2D58E':''}">${lugarAtivo?'👆 Agora clique no chão…':'📍 Mudar '+esc(mostra(sel))+' de lugar'}</button>
+   <button class="hce-bt" data-e="conversa" style="margin-top:6px" title="Onde o jogador para quando vai falar com esta pessoa (quadrado amarelo no chão)">💬 Lugar da conversa com o jogador</button>
    <div class="hce-tit">🎬 Animação</div>
    <div class="hce-anis">${clips.map(k=>{const [ic,nm]=clipeNome(k);return `<button class="hce-an ${k===anim.clip?'at':''}" data-clip="${esc(k)}"><span>${ic}</span>${esc(nm)}</button>`;}).join('')}</div>
    <div class="hce-player"><button data-e="inicio" title="Do começo">⏮</button><button data-e="play" title="Tocar / pausar">${anim.pausado?'▶':'⏸'}</button><div class="hce-barra"><i id="hce-prog"></i></div><button data-e="vel" title="Velocidade">${anim.vel}×</button></div>
@@ -101,6 +110,7 @@
   else if(e==='play'){if(anim.pausado){anim.t0=performance.now()/1000-anim.tp/anim.vel;anim.pausado=false;}else{anim.tp=anim.tempo();anim.pausado=true;}desenharDir();}
   else if(e==='vel'){const t=anim.tempo();anim.vel=anim.vel===1?.5:anim.vel===.5?2:1;anim.t0=performance.now()/1000-t/anim.vel;desenharDir();}
   else if(e==='lugar'){lugarAtivo=!lugarAtivo;desenharDir();}
+  else if(e==='conversa'){lugarAtivo=false;desenharDir();seguirPainel();document.getElementById('hc-npc-conversa')?.click();}   /* [v47] ponto de conversa, no topo */
   else if(e==='outro'){escolherOutro();}
  }
  /* [pacote] "＋ outro": janela com miniaturas e busca de TODOS os objetos; ⭐ guarda como atalho (David, 27/11) */
