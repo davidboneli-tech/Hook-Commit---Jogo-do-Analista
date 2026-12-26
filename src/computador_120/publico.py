@@ -52,7 +52,8 @@ h = h[:i] + json.dumps(mods, ensure_ascii=False, separators=(',', ':')) + h[i + 
 m = re.search(r'(id="hcd-pagina-estacao_de_trabalho">)([^<]*)(<)', h)
 est = base64.b64decode(m.group(2)).decode('utf-8').replace('Pessoas e desenvolvimento', 'Recursos Humanos')
 # ---- 5. computador cabe na tela em 100% (ajusta o tamanho conforme a janela do navegador)
-ZOOM = "\n/* [público] o computador se ajusta à tela (antes precisava do zoom do Chrome em 90%) */\n(()=>{const z=()=>{const f=Math.max(.68,Math.min(1,innerWidth/1560,innerHeight/880));document.documentElement.style.zoom=f;};z();addEventListener('resize',z);})();\n"
+# [1.4.1] letra um ponto maior (David, teste da 1.4.0): a conta usa 1430×807 em vez de 1560×880 (+9%)
+ZOOM = "\n/* [público] o computador se ajusta à tela (antes precisava do zoom do Chrome em 90%) */\n(()=>{const z=()=>{const f=Math.max(.68,Math.min(1,innerWidth/1430,innerHeight/807));document.documentElement.style.zoom=f;};z();addEventListener('resize',z);})();\n"
 k = est.rfind('</body>'); est = est[:k] + '<script>' + ZOOM + '</script>' + est[k:]
 h = h[:m.start(2)] + base64.b64encode(est.encode('utf-8')).decode() + h[m.end(2):]
 

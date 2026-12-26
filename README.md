@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.3.1-1f6f5c?style=for-the-badge">
+  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.7.0-1f6f5c?style=for-the-badge">
   <img alt="Plataforma" src="https://img.shields.io/badge/plataforma-computador-2a4059?style=for-the-badge&logo=googlechrome&logoColor=white">
   <img alt="Feito em" src="https://img.shields.io/badge/HTML%20%2B%20WebGL-um%20arquivo%20s%C3%B3-e34f26?style=for-the-badge&logo=html5&logoColor=white">
   <img alt="Idioma" src="https://img.shields.io/badge/idioma-portugu%C3%AAs-f2b134?style=for-the-badge">
