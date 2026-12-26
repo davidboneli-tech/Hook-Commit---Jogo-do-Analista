@@ -18,3 +18,10 @@ __pycache__/
 desktop.ini
 Thumbs.db
 .DS_Store
+
+# Textos com a história do jogo
+src/v160/hookzap_escolhas_160.py
+src/v160/hookzap_textos_160.py
+src/v170/falas/
+src/v170/falas_170.py
+src/v170/conteudo_170.py
