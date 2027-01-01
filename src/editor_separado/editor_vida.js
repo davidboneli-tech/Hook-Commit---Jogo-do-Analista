@@ -27,7 +27,7 @@
  const HISTORIA={Arnaldo:'No dia 15, depois do "Sr. Otávio nunca vem", passa a manhã na sala de reunião 3. Depois da H26 mexe no arquivo do almoxarifado; depois do arco da luz verde vai ao servidor; depois da página de 1995, ao armário da sala.',
   'Patrícia':'Depois da H26 vai mais ao arquivo do almoxarifado.',Diego:'Depois do arco da luz verde vai mais à sala do servidor.'};
 
- let modo='cenario',sel=null,lugares=[],lugarSel=null,passoSel=0,andarVisto=-1,soDela=true,novoTipo=null,teste=null,passeioEd=null,pontoConv=null,montado=false,carregou=false;
+ let modo='cenario',sel=null,lugares=[],lugarSel=null,passoSel=0,andarVisto=-1,soDela=true,novoTipo=null,pontoNovo=null,teste=null,passeioEd=null,pontoConv=null,montado=false,carregou=false;
  const aj=()=>(root().hcVidaAjustes??={moveis:{}}).moveis;
 
  function esperar(){if(!document.body.classList.contains('hce')||!ed()||!V()){setTimeout(esperar,700);return;}montar();}
@@ -47,6 +47,7 @@
   const cv=root().querySelector('canvas');
   cv.addEventListener('pointerdown',e=>{if(modo!=='vida'||e.button!==0)return;e.stopImmediatePropagation();e.preventDefault();
    if(pontoConv!=null){const g=ed().pontoNoChao(e.clientX,e.clientY),en=V().PERFIS[sel]?.[pontoConv];if(g&&en){en[2]={x:+g.x.toFixed(3),z:+g.z.toFixed(3),andar:V().andarAtual()};sujo();aviso('📌 Pronto: '+mostra(sel)+' vai parar aqui para conversar com '+colNome(en[0])+'. Dá para arrastar a bolinha 💬.');}pontoConv=null;desenharEsq();return;}   /* [v46] ponto da conversa */
+   if(novoTipo==='escolher'){const g=ed().pontoNoChao(e.clientX,e.clientY);if(g){pontoNovo={g,andar:V().andarAtual()};desenharDir();aviso('📍 Lugar marcado. Agora escolha o tipo, na coluna da direita.');}return;}   /* [v48] clicou no chão antes de escolher o tipo: guarda o ponto (antes criava um lugar sem tipo e travava) */
    if(novoTipo){const g=ed().pontoNoChao(e.clientX,e.clientY);if(g)criarLugar(novoTipo,g);novoTipo=null;desenharDir();return;}
    lugarSel=null;desenharDir();desenharRotina();},true);
   carregar().finally(()=>requestAnimationFrame(quadro));
@@ -185,7 +186,7 @@
   lugarSel=null;recalcular();desenharDir();desenharRotina();sujo();aviso('🗑️ Lugar tirado. Ninguém vai mais lá.');}
  function acao(v){
   if(v==='soDela'){soDela=!soDela;desenharDir();}
-  else if(v==='novo'){novoTipo=novoTipo?null:'escolher';desenharDir();}
+  else if(v==='novo'){novoTipo=novoTipo?null:'escolher';pontoNovo=null;desenharDir();}
  }
 
  /* ---------- direita: o lugar escolhido e o passo escolhido ---------- */
@@ -198,7 +199,7 @@
   const bt=$('[data-v="soDela"]');if(bt)bt.textContent=soDela?'👁 Só os lugares de '+mostra(sel||''):'👁 Todos os lugares';
   const nb=$('[data-v="novo"]');if(nb)nb.textContent=novoTipo?'✖ Cancelar lugar novo':'📍 Novo lugar';
   let h='';
-  if(novoTipo){h=`<div class="hce-tit">📍 Lugar novo</div><div class="hce-card"><div class="hce-sub">${novoTipo==='escolher'?'1. Escolha o tipo:':'2. Agora clique no chão do escritório.'}</div><div class="hce-chips">${Object.keys(V().TIPOS).filter(t=>t!=='colega').map(t=>`<button class="hce-chip ${novoTipo===t?'at':''}" data-nt="${t}">${tipoDe(t)[0]} ${esc(tipoDe(t)[1])}</button>`).join('')}</div><div class="hce-sub" style="margin-top:8px">💬 Conversar com alguém não é um lugar: na coluna da esquerda, escolha a pessoa, clique em <b>➕ Novo destino</b> e depois em <b>Conversar com</b>.</div></div>`;}
+  if(novoTipo){h=`<div class="hce-tit">📍 Lugar novo</div><div class="hce-card"><div class="hce-sub">${novoTipo==='escolher'?(pontoNovo?'Lugar marcado. Escolha o tipo:':'1. Escolha o tipo:'):'2. Agora clique no chão do escritório.'}</div><div class="hce-chips">${Object.keys(V().TIPOS).filter(t=>t!=='colega').map(t=>`<button class="hce-chip ${novoTipo===t?'at':''}" data-nt="${t}">${tipoDe(t)[0]} ${esc(tipoDe(t)[1])}</button>`).join('')}</div><div class="hce-sub" style="margin-top:8px">💬 Conversar com alguém não é um lugar: na coluna da esquerda, escolha a pessoa, clique em <b>➕ Novo destino</b> e depois em <b>Conversar com</b>.</div></div>`;}
   else if(!lugarSel){h=`<div class="hce-tit">👆 Nenhum lugar escolhido</div><div class="hce-card"><div class="hce-vazio"><b>📍</b>Clique num pino do escritório<br>para ver o que a pessoa faz lá.</div></div>`;}
   else{const l=lugarSel,T=tipoAtual()||{},[ic,nm]=tipoDe(l.tipo),graus=l.ang==null?'—':((Math.round(l.ang*180/Math.PI)%360)+360)%360+'°';
    const cands=candidatos(l),qm=quemDe(l),livre=!qm.length;
@@ -230,7 +231,7 @@
     <div class="hce-campo"><label>✨ Efeito</label><select class="hce-busca" id="hce-vd-ef">${EFS.map(([v,t])=>`<option value="${v}" ${(T.efeito||'')===v?'selected':''}>${t}</option>`).join('')}</select></div><div class="hce-sub">O efeito aparece no jogo na próxima build.</div></div>`;}
   h+=`<div class="hce-vd-info">🕒 <b>Quando acontece:</b> o Claude decide pela história.${HISTORIA[sel]?' '+esc(HISTORIA[sel]):''}</div>`;
   box.innerHTML=h;
-  box.querySelectorAll('[data-nt]').forEach(b=>b.onclick=()=>{novoTipo=b.dataset.nt;desenharDir();aviso('👆 Clique no chão onde a pessoa vai ficar em pé');});
+  box.querySelectorAll('[data-nt]').forEach(b=>b.onclick=()=>{const pn=pontoNovo;pontoNovo=null;if(pn&&pn.andar===V().andarAtual()){criarLugar(b.dataset.nt,pn.g);novoTipo=null;desenharDir();return;}novoTipo=b.dataset.nt;desenharDir();aviso('👆 Clique no chão onde a pessoa vai ficar em pé');});
   box.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>botaoDir(b.dataset.d));
   box.querySelectorAll('[data-quem]').forEach(b=>b.onclick=()=>trocaQuem(b.dataset.quem));
   box.querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>{const a=passoAtual();a.clip=b.dataset.cl;if(!a.nome||CLIPES.some(c=>c[2]===a.nome))a.nome=clipe(a.clip)[2];sujo();desenharDir();desenharRotina();});
@@ -304,7 +305,7 @@
   try{const s=await db.doc('vida/ajustes').get();if(!s.exists)return;const d=JSON.parse(s.data().dados||'{}'),v=V();
    for(const [k,t] of Object.entries(d.tipos||{})){v.TIPOS[k]=Object.assign(v.TIPOS[k]||{},Object.fromEntries(Object.entries(t).filter(([,x])=>x!==undefined)));}
    if(d.perfis){for(const k of Object.keys(v.PERFIS))delete v.PERFIS[k];Object.assign(v.PERFIS,d.perfis);}
-   if(Array.isArray(d.fixos)){v.FIXOS.length=0;v.FIXOS.push(...d.fixos);}
+   if(Array.isArray(d.fixos)){v.FIXOS.length=0;v.FIXOS.push(...d.fixos.filter(l=>l&&(v.TIPOS[l.tipo]||l.tipo==='colega')));}
    Object.assign(aj(),d.moveis||{});
   }catch(e){aviso('⚠️ Não consegui abrir a aba Vida salva; fiquei com a do jogo.');}}
 })();
