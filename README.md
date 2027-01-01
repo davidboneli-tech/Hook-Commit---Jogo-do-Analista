@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.7.1-1f6f5c?style=for-the-badge">
+  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.7.2-1f6f5c?style=for-the-badge">
   <img alt="Plataforma" src="https://img.shields.io/badge/plataforma-computador-2a4059?style=for-the-badge&logo=googlechrome&logoColor=white">
   <img alt="Feito em" src="https://img.shields.io/badge/HTML%20%2B%20WebGL-um%20arquivo%20s%C3%B3-e34f26?style=for-the-badge&logo=html5&logoColor=white">
   <img alt="Idioma" src="https://img.shields.io/badge/idioma-portugu%C3%AAs-f2b134?style=for-the-badge">
@@ -225,7 +225,7 @@ O projeto segue **SemVer rígido** (`hook_commit_X.Y.Z.html`). Regra completa em
 
 | Versão | Destaque |
 |---|---|
-| 🟢 **1.7.x** | Falas reescritas, e-mail no estilo de um webmail, dados do atacado; na 1.7.1, movimentos feitos no editor de animação para os 15 colegas e os 18 jogadores |
+| 🟢 **1.7.x** | Falas reescritas, e-mail no estilo de um webmail, dados do atacado; na 1.7.1, movimentos feitos no editor de animação para os 15 colegas e os 18 jogadores; na 1.7.2, esses movimentos no tamanho certo |
 | 🟢 **1.6.x** | Tela da tarefa no modelo de editor de código, HookZap preso às cenas, fotos ampliáveis |
 | 🟢 **1.5.x** | Júnior com 36 tarefas e correções da 1.4 |
 | 🟢 **1.4.x** | Tour do computador com a Renata, promoção como acontecimento, Painel BI no pleno, peças por cargo |
